@@ -426,9 +426,9 @@ six-sided die, or `::roll=3` for three dice (up to 20).
 ## Terminal UI (TUI) 🖥️
 
 Run Magic Box in your terminal after following the [local setup](DEVELOPER.md#local-setup).
-The registry contains 97 sources; 93 headless sources without network side
-effects are available in the TUI. The four browser-only or network-backed
-sources are Generate QR Code, My IP, Shorten URL and Local AI.
+All headless sources without network side effects are available in the TUI.
+Browser-only or network-backed sources (Generate QR Code, My IP, Shorten URL
+and Local AI) are excluded.
 
 Replay up to eight local conversions using a versioned `::workflow` recipe.
 Each step's result becomes the next step's input, and all completed steps are

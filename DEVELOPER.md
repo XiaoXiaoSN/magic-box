@@ -5,7 +5,7 @@ working on the application and maintaining its documentation.
 
 ## Local setup
 
-Install Node.js 22 for documentation and benchmark tooling, Bun 1.3.4 (the
+Install Node.js 26 for documentation and benchmark tooling, Bun 1.3.14 (the
 `packageManager` version in `package.json`), a current stable Rust toolchain
 with the `wasm32-unknown-unknown` target, and wasm-pack 0.15.0. Bun runs the
 development scripts.
@@ -42,8 +42,8 @@ Rebuild them when their Rust source changes.
 | `bun run test:math-box-compare` | Verify generated comparison reports preserve the canonical math benchmark |
 
 The [terminal guide](docs/terminal-ui.md) covers interactive mode and
-`bun run tui`. The registry has 93 sources in total; 89 headless sources
-without network side effects are included in the TUI. Build a standalone
+`bun run tui`. All headless sources without network side effects are included
+in the TUI (run `bun run tui --list` for the current inventory). Build a standalone
 `magic-box-tui` binary with `bun run tui:build`, then install it with
 `bun run tui:install -- --bin-dir "$HOME/.local/bin"`. The binary embeds Bun,
 the TUI and both WASM packages, so build it on each target host; runtime proof
@@ -80,7 +80,7 @@ canonical benchmark. Use `--output <path>` for a temporary report.
 
 ### Updating tools
 
-The 93-entry `sourceManifest` in `src/modules/boxSources/index.ts` is also the
+`sourceManifest` in `src/modules/boxSources/index.ts` is also the
 source for the interactive `/boxes` page, TUI source selection and generated
 documentation. After adding a source or changing its metadata/options, run:
 
