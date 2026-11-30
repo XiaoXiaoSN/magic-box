@@ -20,6 +20,9 @@ import { SettingsProvider } from './contexts/SettingsContext';
 
 const MagicBoxPage = retryableLazy(() => import('@pages/MagicBox'));
 const SettingsPage = retryableLazy(() => import('@pages/SettingsPage'));
+const PersonalBoxes = retryableLazy(
+  () => import('./features/personal-boxes/PersonalBoxes'),
+);
 const BoxesPage = retryableLazy(() => import('@pages/Boxes'));
 
 function LegacyListRedirect(): React.JSX.Element {
@@ -40,6 +43,7 @@ const FeatureRoutes = (): React.JSX.Element => {
         <Routes>
           <Route element={<MagicBoxPage />} path="/" />
           <Route element={<LegacyListRedirect />} path="/list" />
+          <Route element={<PersonalBoxes />} path="/boxes/personal" />
           <Route element={<BoxesPage />} path="/boxes" />
           <Route element={<SettingsPage />} path="/settings" />
         </Routes>

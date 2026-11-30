@@ -11,6 +11,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@emotion/unitless": "0.10.0",
+    "@jitl/quickjs-singlefile-browser-release-sync": "^0.32.0",
     "@mui/icons-material": "^9.0.1",
     "@mui/material": "^9.0.1",
     "@peculiar/x509": "2.1.0",
@@ -31,6 +32,7 @@
     "markdown-it": "15.0.3",
     "math-box": "file:wasmModules/math-box/pkg",
     "qrcode.react": "^4.2.0",
+    "quickjs-emscripten-core": "^0.32.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-router-dom": "^7.15.0",
@@ -38,7 +40,9 @@
     "reflect-metadata": "0.2.2",
     "saxes": "6.0.0",
     "smol-toml": "^1.6.1",
-    "yaml": "^2.8.4"
+    "sucrase": "^3.35.1",
+    "yaml": "^2.8.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.15",
@@ -92,6 +96,7 @@
     "test:math-box-compare": "node --test wasmModules/math-box/bench/compare.test.mjs",
     "lint": "bunx --no-install biome ci src cypress *.config.ts",
     "lint:fix": "biome check --write src/ *.config.ts",
-    "test:feedback": "node --test functions/test/*.test.mjs"
+    "test:feedback": "node --test functions/test/*.test.mjs",
+    "sdk": "bun packages/magic-box-sdk/cli.ts"
   }
 }

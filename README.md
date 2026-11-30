@@ -62,6 +62,8 @@ conversion, text hashing and math in a new tab without a connection. The app
 checks the current version's files before displaying Ready. After an update,
 the same panel can update or remove the pack.
 
+Create a local tool under **Boxes → My Boxes**. Import a script or try the [JavaScript, TypeScript and Rust/WASM examples](examples/personal-boxes/README.md).
+
 ## Tools 🧰
 
 Browse the [interactive tool list](https://mb.10oz.tw/list) or the

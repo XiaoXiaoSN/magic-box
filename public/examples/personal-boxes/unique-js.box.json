@@ -1,0 +1,55 @@
+{
+  "manifest": {
+    "apiVersion": 1,
+    "id": "my-unique-js",
+    "version": "1.0.0",
+    "name": "Unique lines · JS",
+    "description": "Keep the first occurrence of each nonempty line.",
+    "runtime": "js",
+    "entry": "main.js",
+    "defaultInput": "A\na\nB\n::my-unique-js",
+    "tag": "≠",
+    "kind": "Transform",
+    "params": {
+      "ignoreCase": {
+        "type": "boolean",
+        "label": "Ignore ASCII case",
+        "default": true
+      }
+    },
+    "operations": [
+      {
+        "id": "unique",
+        "label": "Unique lines",
+        "directive": "my-unique-js"
+      }
+    ],
+    "templates": {
+      "summary": {
+        "fields": {
+          "count": "number",
+          "body": "text"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "field": "count",
+            "label": "Lines"
+          },
+          {
+            "type": "code",
+            "field": "body"
+          }
+        ]
+      }
+    },
+    "cards": {
+      "lines": {
+        "title": "Unique lines",
+        "view": "template",
+        "templateId": "summary"
+      }
+    }
+  },
+  "source": "export default {\n  run({ input, params }, box) {\n    const seen = new Set();\n    const lines = input.split(/\\r?\\n/).filter((line) => {\n      if (!line) return false;\n      const key = params.ignoreCase\n        ? line.replace(/[A-Z]/g, (c) => c.toLowerCase())\n        : line;\n      if (seen.has(key)) return false;\n      seen.add(key);\n      return true;\n    });\n    const body = lines.join('\\n');\n    return [box.result('lines', body, { data: { count: lines.length, body } })];\n  },\n};\n"
+}

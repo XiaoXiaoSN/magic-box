@@ -1,0 +1,48 @@
+.personal-boxes {
+  max-width: 72rem;
+  margin: 2rem auto;
+  padding: 0 1.25rem;
+  color: var(--ink);
+}
+.personal-boxes label {
+  display: block;
+  margin: 0.75rem 0;
+}
+.personal-boxes textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.65rem;
+  font: inherit;
+  font-family: monospace;
+  background: var(--bg-elev);
+  color: var(--ink);
+}
+.personal-boxes button,
+.personal-result button {
+  margin: 0.25rem;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+}
+.personal-boxes button:disabled {
+  cursor: default;
+}
+.personal-editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: 1rem;
+}
+.personal-boxes pre,
+.personal-result pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.personal-boxes article,
+.personal-result article {
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+  overflow: auto;
+}

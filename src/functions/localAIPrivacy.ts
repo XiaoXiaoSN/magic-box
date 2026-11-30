@@ -36,7 +36,16 @@ export const shouldMaskDirectiveValue = (
   key: string,
   value: BoxOptionValues,
 ): boolean =>
-  key === 'secret' || isLocalAIDirective(key) || isHmacKey(key, value);
+  key.startsWith('my-') ||
+  key === 'secret' ||
+  isLocalAIDirective(key) ||
+  isHmacKey(key, value);
+
+export const hasPersonalDirective = (raw: string): boolean => {
+  if (!raw.toLowerCase().includes('::my-')) return false;
+  const [, options] = parseInput(raw);
+  return Object.keys(options ?? {}).some((key) => key.startsWith('my-'));
+};
 
 const classifyPrivateInput = (
   raw: string,
@@ -46,6 +55,7 @@ const classifyPrivateInput = (
   // An overridden directive can still carry a key in the original input.
   const [input] = parseInput(raw, ({ key, value }) => {
     privateInput ||=
+      key.startsWith('my-') ||
       key === 'secret' ||
       key === PBKDF2_DIRECTIVE ||
       isHmacKey(key, value) ||

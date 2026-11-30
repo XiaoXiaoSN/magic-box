@@ -155,6 +155,11 @@ export default defineConfig(({ command }) => {
         output: {
           codeSplitting: {
             groups: [
+              {
+                name: 'personal.worker',
+                test: /personal\.worker\.ts$|node_modules[\\/]@jitl[\\/]quickjs-singlefile-browser-release-sync[\\/]/,
+                includeDependenciesRecursively: false,
+              },
               // Share the small result and string helpers without bundling
               // individual tools or their deferred locale imports.
               {
@@ -178,6 +183,11 @@ export default defineConfig(({ command }) => {
         output: {
           codeSplitting: {
             groups: [
+              {
+                name: 'personal-boxes',
+                test: /features[\\/]personal-boxes[\\/](?:PersonalBoxes|HomeRun|RunPanel|CardEditor|client)\.tsx?$|packages[\\/]magic-box-sdk[\\/]schema\.ts$|node_modules[\\/]zod[\\/]/,
+                includeDependenciesRecursively: false,
+              },
               // Browser Cron runs in a worker. Consolidate its retained
               // main-thread fallback without changing the worker imports.
               {
@@ -187,7 +197,7 @@ export default defineConfig(({ command }) => {
               // Keep the app providers and error boundary in the shared shell chunk.
               {
                 name: 'LocaleContext',
-                test: /[\\/]src[\\/](?:components[\\/]ErrorBoundary[\\/]index|contexts[\\/](?:Locale|Settings|Preferences|InputDraft)Context)\.tsx$/,
+                test: /[\\/]src[\\/](?:components[\\/]ErrorBoundary[\\/]index|contexts[\\/](?:Locale|Settings|Preferences|InputDraft)Context|functions[\\/]clipboard|features[\\/]personal-boxes[\\/](?:storage|useInstalled))\.tsx?$/,
               },
             ],
           },
@@ -198,7 +208,10 @@ export default defineConfig(({ command }) => {
       globals: true,
       environment: 'jsdom',
       setupFiles: ['./src/setupTests.ts'],
-      include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
+      include: [
+        'src/**/*.{test,spec}.{js,jsx,ts,tsx}',
+        'packages/magic-box-sdk/*.test.ts',
+      ],
     },
     plugins: [
       {
