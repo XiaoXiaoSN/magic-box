@@ -119,29 +119,46 @@ export function withTerminalDirectives(
     .join('\n');
 }
 
-// Accept exported web preferences without importing React or localStorage.
+const isPrefsObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
 export function applyTerminalPreferences(
   options: TerminalOptions,
   saved: unknown = {},
 ): void {
-  if (saved === null || typeof saved !== 'object' || Array.isArray(saved))
+  if (!isPrefsObject(saved))
     throw new TerminalUsageError('Preferences must be a JSON object');
-  const prefs = saved as Record<string, unknown>;
+  let prefs = saved;
+  if (Object.hasOwn(saved, 'version') || Object.hasOwn(saved, 'prefs')) {
+    if (saved.version !== 1)
+      throw new TerminalUsageError('Unsupported settings backup version');
+    if (!isPrefsObject(saved.prefs))
+      throw new TerminalUsageError(
+        'Settings backup must contain a prefs object',
+      );
+    prefs = saved.prefs;
+  }
+  const { timezoneOffset, timezoneMode } = prefs;
+  const { locale } = saved;
   if (
-    prefs.timezoneOffset !== undefined &&
-    (typeof prefs.timezoneOffset !== 'number' ||
-      !isValidTimezoneOffset(prefs.timezoneOffset))
+    timezoneOffset !== undefined &&
+    (typeof timezoneOffset !== 'number' ||
+      !isValidTimezoneOffset(timezoneOffset))
   ) {
     throw new TerminalUsageError('Invalid timezoneOffset in preferences');
   }
-  const { timezoneMode, locale } = prefs;
   if (
     timezoneMode !== undefined &&
     timezoneMode !== 'fixed' &&
     timezoneMode !== 'system'
   )
     throw new TerminalUsageError('Invalid timezoneMode in preferences');
-  if (locale !== undefined && !['en', 'tw', 'zh_TW'].includes(String(locale)))
+  if (
+    locale !== undefined &&
+    locale !== 'en' &&
+    locale !== 'tw' &&
+    locale !== 'zh_TW'
+  )
     throw new TerminalUsageError('Invalid locale in preferences');
   setRuntimePrefs({
     timezoneMode:
@@ -149,13 +166,8 @@ export function applyTerminalPreferences(
         ? 'fixed'
         : (timezoneMode ?? 'fixed'),
     timezoneOffset:
-      options.timezoneOffset ??
-      (prefs.timezoneOffset as number | undefined) ??
-      DEFAULT_TIMEZONE_OFFSET,
-    locale:
-      options.locale ??
-      (locale === 'tw' ? 'zh_TW' : (locale as string | undefined)) ??
-      'en',
+      options.timezoneOffset ?? timezoneOffset ?? DEFAULT_TIMEZONE_OFFSET,
+    locale: options.locale ?? (locale === 'tw' ? 'zh_TW' : locale) ?? 'en',
     analytics: false,
   });
 }
@@ -170,7 +182,7 @@ Input comes from arguments, piped stdin, or the interactive prompt. Arguments be
   --opt, -o key=value    Add a shared ::option=value directive; repeat as needed
   --timezone HOURS       Set the timezone offset (default: UTC+8)
   --locale en|tw         Set the output locale
-  --prefs FILE           Read exported web mb_prefs JSON
+  --prefs FILE           Read a web settings backup or mb_prefs JSON
   --                     Treat remaining arguments as input
   -h, --help             Show this help
 

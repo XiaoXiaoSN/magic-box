@@ -117,6 +117,24 @@ describe('terminal preferences and argument parsing', () => {
     expect(getTimezoneOffset()).toBe(0);
     expect(getLocale()).toBe('en');
   });
+  it('reads the timezone and locale from a version 1 web backup', () => {
+    const backup = {
+      version: 1,
+      prefs: { timezoneOffset: -5, timezoneMode: 'fixed' },
+      locale: 'tw',
+      settings: { boxes: {} },
+    };
+    applyTerminalPreferences(parseArguments([]), backup);
+    expect(getTimezoneOffset()).toBe(-5);
+    expect(getLocale()).toBe('zh_TW');
+
+    applyTerminalPreferences(
+      parseArguments(['--timezone', '0', '--locale', 'en']),
+      backup,
+    );
+    expect(getTimezoneOffset()).toBe(0);
+    expect(getLocale()).toBe('en');
+  });
   it('preserves imported system offsets per date until a fixed CLI override', () => {
     const previousTZ = process.env.TZ;
     process.env.TZ = 'America/New_York';
@@ -124,7 +142,8 @@ describe('terminal preferences and argument parsing', () => {
       const winter = new Date('2026-01-15T12:00:00Z');
       const summer = new Date('2026-07-15T12:00:00Z');
       const systemPrefs = { timezoneOffset: 8, timezoneMode: 'system' };
-      applyTerminalPreferences(parseArguments([]), systemPrefs);
+      const systemBackup = { version: 1, prefs: systemPrefs, locale: 'en' };
+      applyTerminalPreferences(parseArguments([]), systemBackup);
       expect([getTimezoneOffset(winter), getTimezoneOffset(summer)]).toEqual([
         -5, -4,
       ]);
@@ -151,7 +170,14 @@ describe('terminal preferences and argument parsing', () => {
     { timezoneOffset: 99 },
     { timezoneMode: 'unknown' },
     { locale: 'other' },
+    { version: 1, prefs: [] },
+    { version: 1, prefs: { timezoneOffset: '8' } },
   ])('rejects malformed preferences %j', (saved) => {
     expect(() => applyTerminalPreferences(parseArguments([]), saved)).toThrow();
+  });
+  it('reports an unsupported web backup version', () => {
+    expect(() =>
+      applyTerminalPreferences(parseArguments([]), { version: 2, prefs: {} }),
+    ).toThrow('Unsupported settings backup version');
   });
 });

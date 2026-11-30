@@ -42,7 +42,7 @@ printf 'SGVsbG8=' | magic-box-tui --only base64-decode --json
 magic-box-tui --only uuid --raw uuid ::uppercase
 magic-box-tui --only cron-expression --json '* * * * *' --opt locale=tw
 magic-box-tui --json --timezone -5 '1700000000'
-magic-box-tui --prefs ./preferences.json 'now'
+magic-box-tui --prefs ./magic-box-settings.json 'now'
 magic-box-tui -- --literal-input
 ```
 
@@ -100,16 +100,17 @@ host's timezone, including daylight saving time for the date being evaluated.
 `::tz=-5` or `::timezone=0` overrides the timezone for a single input.
 `--locale en|tw` overrides the imported locale (`zh_TW` is also accepted).
 Without a file or override, locale is `en`.
-The preferences file accepts the web `mb_prefs` JSON object, for example:
+Download `magic-box-settings.json` from **Settings → Settings file** in the web
+app and pass it directly to `--prefs`. The terminal imports the locale and
+timezone from version 1 backups.
+
+Existing flat `mb_prefs` files still work. For example:
 
 ```json
 {"timezoneOffset": -5, "locale": "tw"}
 ```
 
-To transfer browser preferences, copy the `mb_prefs` localStorage value in
-browser developer tools into a local JSON file and pass `--prefs`. The terminal
-cannot directly read browser storage. Only timezone and locale are imported;
-theme, AI and other web settings are ignored, and terminal analytics is disabled.
+Terminal analytics is disabled.
 The CLI validates saved timezone and locale values even when overrides are given.
 
 ## Execution and renderer boundary
