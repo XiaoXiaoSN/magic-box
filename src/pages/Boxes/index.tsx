@@ -233,21 +233,28 @@ export default function BoxesPage(): React.JSX.Element {
   );
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const directiveQuery = q.startsWith('::');
+    const optionQuery = directiveQuery ? q.slice(2) : q;
     return ordered.filter((source) => {
       const enabled = settings.boxes[source.id ?? source.name].enabled;
       const display = getBoxSourceDisplay(source, locale);
+      const matchesOption = source.optionKeys?.some((key) =>
+        key.toLowerCase().includes(optionQuery),
+      );
       return (
         (status === 'all' || enabled === (status === 'enabled')) &&
         (kind === 'all' || source.kind === kind) &&
         (!q ||
-          [
-            source.id ?? source.name,
-            source.description,
-            source.kind,
-            display.name,
-            display.description,
-            display.kind,
-          ].some((text) => text?.toLowerCase().includes(q)))
+          matchesOption ||
+          (!directiveQuery &&
+            [
+              source.id ?? source.name,
+              source.description,
+              source.kind,
+              display.name,
+              display.description,
+              display.kind,
+            ].some((text) => text?.toLowerCase().includes(q))))
       );
     });
   }, [ordered, settings.boxes, query, status, kind, locale]);
