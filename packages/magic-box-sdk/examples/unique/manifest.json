@@ -1,0 +1,54 @@
+{
+  "apiVersion": 1,
+  "id": "unique",
+  "version": "1.0.0",
+  "name": "Unique Lines",
+  "description": "Keep the first occurrence of each nonempty line.",
+  "category": "Transform",
+  "runtime": "ts",
+  "entry": "main.ts",
+  "directive": "my-unique",
+  "exampleInput": "A\na\nB",
+  "parameters": {
+    "ignoreCase": {
+      "kind": "boolean",
+      "label": "Ignore case",
+      "default": false
+    }
+  },
+  "templates": [
+    {
+      "id": "summary",
+      "blocks": [
+        {
+          "kind": "keyValue",
+          "rows": [{ "label": "Count", "field": ["count"] }]
+        },
+        { "kind": "code", "field": ["lines"] }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "case-insensitive deduplication",
+      "request": {
+        "input": "A\na\nB",
+        "params": { "ignoreCase": true },
+        "context": {
+          "now": 1700000000000,
+          "locale": "en",
+          "timezoneMode": "fixed",
+          "timezoneOffset": 8
+        }
+      },
+      "expected": [
+        {
+          "title": "Unique lines",
+          "plaintextOutput": "A\nB",
+          "templateId": "summary",
+          "data": { "count": 2, "lines": "A\nB" }
+        }
+      ]
+    }
+  ]
+}
