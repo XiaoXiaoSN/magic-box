@@ -226,7 +226,7 @@ const definitions: readonly LazyBoxSourceDefinition[] = [
     id: 'csv',
     name: 'CSV Table',
     description:
-      'Auto-detects CSV/TSV tables (spreadsheet copies too) and converts them to Markdown and JSON. ::csv, ::tsv, ::md, ::json pick outputs and also turn a JSON array into a table; ::col=email keeps columns; ::sep=;, ::header, ::noheader adjust parsing.',
+      'Auto-detects CSV/TSV tables (spreadsheet copies too) and converts them to Markdown and JSON. ::csv, ::tsv, ::md, ::json pick outputs and also turn a JSON array into a table; ::col=email keeps columns; ::sep=;, ::header, ::noheader adjust parsing. ::csvcheck reports records with the wrong number of fields.',
     defaultInput:
       'name,email,city\nAlice,alice@example.com,Taipei\nBob,bob@example.com,"Tokyo, Japan"',
     tag: 'CSV',
@@ -246,6 +246,7 @@ const definitions: readonly LazyBoxSourceDefinition[] = [
       'delimiter',
       'header',
       'noheader',
+      'csvcheck',
       'json',
       'tojson',
     ],

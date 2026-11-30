@@ -1,4 +1,5 @@
 import {
+  CSV_CHECK_KEY,
   CSV_COLUMN_KEYS,
   CSV_DELIMITER_KEYS,
   CSV_DELIMITER_NAMES,
@@ -85,18 +86,34 @@ function parseDelimiterOption(value: BoxOptionValues): string {
 const lineOf = (text: string, index: number): number =>
   text.slice(0, index).split('\n').length;
 
-function readDelimited(
+function readDelimitedRecords(
   text: string,
   shape: TableShape,
-  header: boolean | null,
-): SourceTable {
+  keepEmptyRecords = false,
+): string[][] {
   const body = text.slice(shape.bodyStart);
-  const { rows, unterminatedQuoteAt } = parseDelimited(body, shape.delimiter);
+  const { rows, unterminatedQuoteAt } = parseDelimited(
+    body,
+    shape.delimiter,
+    undefined,
+    {
+      keepEmptyRecords,
+    },
+  );
   if (unterminatedQuoteAt !== null) {
     throw new CsvError(
       `A quoted field opened on line ${lineOf(text, shape.bodyStart + unterminatedQuoteAt)} is never closed.`,
     );
   }
+  return rows;
+}
+
+function readDelimited(
+  text: string,
+  shape: TableShape,
+  header: boolean | null,
+): SourceTable {
+  const rows = readDelimitedRecords(text, shape);
   const hasHeader = header ?? (rows.length > 0 && looksLikeHeader(rows[0]));
   return {
     table: tableFromRecords(rows, hasHeader),
@@ -109,19 +126,58 @@ const isJsonDocument = (text: string): boolean =>
   (text.startsWith('[') && text.endsWith(']')) ||
   (text.startsWith('{') && text.endsWith('}'));
 
-function readExplicit(text: string, options: BoxOptions): SourceTable {
+function headerOption(options: BoxOptions): boolean | null {
   const wantsHeader = hasOptionKeys(options, CSV_HEADER_KEY);
   const wantsNoHeader = hasOptionKeys(options, CSV_NO_HEADER_KEY);
   if (wantsHeader && wantsNoHeader) {
     throw new CsvError('Use either ::header or ::noheader, not both.');
   }
-  const header = wantsHeader ? true : wantsNoHeader ? false : null;
+  return wantsHeader ? true : wantsNoHeader ? false : null;
+}
 
+function delimiterOption(options: BoxOptions): TableShape | null {
   const sepValue = extractOptionKeys(options, ...CSV_DELIMITER_KEYS);
-  if (sepValue !== null) {
-    const delimiter = parseDelimiterOption(sepValue);
-    return readDelimited(text, { delimiter, bodyStart: 0 }, header);
+  return sepValue === null
+    ? null
+    : { delimiter: parseDelimiterOption(sepValue), bodyStart: 0 };
+}
+
+function checkRecords(text: string, options: BoxOptions): Box[] {
+  const header = headerOption(options);
+  const shape = delimiterOption(options) ?? resolveTableShape(text);
+  const rows = readDelimitedRecords(text, shape, true);
+  if (rows.length === 0) throw new CsvError('No CSV or TSV records to check.');
+
+  const width = rows[0].length;
+  const hasHeader = header ?? looksLikeHeader(rows[0]);
+  const count = rows.length - Number(hasHeader);
+  const lines = [`${count} data records, ${width} expected columns.`];
+  let size = lines[0].length;
+  for (let index = 1; index < rows.length; index += 1) {
+    const actual = rows[index].length;
+    if (actual === width) continue;
+    const message = `Record ${index + 1}: expected ${width} columns, found ${actual}.`;
+    size += message.length + 1;
+    if (size > OUTPUT_LIMIT) {
+      throw new CsvError(
+        'The CSV check report is too large. Check fewer records at a time.',
+      );
+    }
+    lines.push(message);
   }
+  if (lines.length === 1) lines.push('All records have the expected width.');
+  return [
+    new BoxBuilder(
+      `${delimitedLabel(shape.delimiter)} structure check`,
+      lines.join('\n'),
+    ).build(),
+  ];
+}
+
+function readExplicit(text: string, options: BoxOptions): SourceTable {
+  const header = headerOption(options);
+  const shape = delimiterOption(options);
+  if (shape !== null) return readDelimited(text, shape, header);
 
   if (isJsonDocument(text)) {
     let value: JsonValue;
@@ -288,6 +344,8 @@ function explicitBoxes(input: string, options: BoxOptions): Box[] {
     ];
   }
   try {
+    if (hasOptionKeys(options, CSV_CHECK_KEY))
+      return checkRecords(input, options);
     const source = readExplicit(input, options);
     // a lone header line (often a half-typed `::md5` or `::colormix` over
     // plain text) or only empty cells: there are no rows to show
@@ -319,7 +377,8 @@ export const CsvBoxSource = {
   description:
     'Auto-detects CSV/TSV tables (spreadsheet copies too) and converts them to Markdown and JSON. ' +
     '::csv, ::tsv, ::md, ::json pick outputs and also turn a JSON array into a table; ' +
-    '::col=email keeps columns; ::sep=;, ::header, ::noheader adjust parsing.',
+    '::col=email keeps columns; ::sep=;, ::header, ::noheader adjust parsing. ' +
+    '::csvcheck reports records with the wrong number of fields.',
   defaultInput:
     'name,email,city\nAlice,alice@example.com,Taipei\nBob,bob@example.com,"Tokyo, Japan"',
   tag: 'CSV',

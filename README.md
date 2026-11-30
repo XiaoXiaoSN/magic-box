@@ -168,6 +168,7 @@ Paste a table and the box recognizes it on its own: comma, tab (spreadsheet copi
 | `md`, `markdown`               | Markdown table output; numeric columns are right-aligned                    | `::md`          |
 | `json`, `tojson`               | JSON output only (shared with DataConverter, which steps aside for tables) | `::json`        |
 | `col`, `column`                | keep columns by header name or 1-based position; one column lists its values | `::col=email`   |
+| `csvcheck`                     | report records whose field count differs from the header or first record     | `::csvcheck`    |
 | `sep`, `delimiter`             | read with this delimiter (one character, `tab` or `space`)                  | `::sep=\|`      |
 | `header`, `noheader`           | force the first row to be column names, or data                             | `::noheader`    |
 
