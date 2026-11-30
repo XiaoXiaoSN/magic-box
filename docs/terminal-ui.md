@@ -1,11 +1,9 @@
 # Terminal UI
 
 The terminal interface uses the same tool registry as the web application.
-It includes all headless sources from the registry, excluding
-Generate QR Code and Local AI (browser APIs), and My IP and Shorten URL
-(network side effects). Web Settings do not disable terminal sources;
-directive-driven sources are available even when disabled by default on the web.
-Use `--list` to inspect the current inventory and `--only` to select sources.
+Run `magic-box-tui --list` for the current inventory of headless sources without
+network side effects. Use `--only` to select sources. Tools disabled in the web
+[Boxes library](https://mb.10oz.tw/boxes) remain available in the terminal.
 
 ## Build, install and run
 
