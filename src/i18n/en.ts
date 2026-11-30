@@ -266,6 +266,11 @@ const en = {
   'magicBox.openQrReader': 'Open QR scanner',
   'magicBox.closeQrReader': 'Close QR scanner',
   'magicBox.qrDialog': 'QR scanner',
+  'magicBox.qrUseCamera': 'Use camera',
+  'magicBox.qrChooseImage': 'Choose image',
+  'magicBox.qrImageReading': 'Reading image…',
+  'magicBox.qrImageNoCode': 'No QR code found. Choose another image.',
+  'magicBox.qrImageError': 'Could not read this image. Choose a PNG or JPEG.',
 
   'time.justNow': 'just now',
   'time.minutesAgo': '{{n}}m ago',
