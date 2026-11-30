@@ -129,6 +129,22 @@ IDs, review/remove sensitive examples, and split curated data before model use.
 Samples are retained until an authorized operator deletes them; disabling the
 client mode does not delete central records.
 
+## Summarize an export
+
+```sh
+npm --prefix functions run summarize:feedback -- feedback.jsonl
+```
+
+The command reads the local JSONL file and prints a JSON summary. It counts the
+first occurrence of each sample ID and groups totals by app version. For each
+version, `samples` is the denominator for expectation counts with and without
+candidates. `selectionSamples` is the denominator for `selectionsByTool`, which
+counts explicitly chosen results by tool ID. These counts describe voluntary
+feedback samples. They cannot measure tool usage across all visitors.
+
+The report contains counts, app versions and selected tool IDs. Raw inputs,
+candidate outputs, expected outputs and comments stay in the source file.
+
 ## Validation
 
 Run `bun run test:feedback` for the shared schema and transaction/quota tests,
