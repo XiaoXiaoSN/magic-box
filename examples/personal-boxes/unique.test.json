@@ -1,0 +1,27 @@
+{
+  "request": {
+    "operation": "unique",
+    "input": "A\na\nB",
+    "params": {
+      "ignoreCase": true
+    },
+    "context": {
+      "now": 0,
+      "locale": "en",
+      "timezone": "UTC",
+      "timezoneOffset": 0,
+      "preview": true
+    }
+  },
+  "expected": [
+    {
+      "status": "ok",
+      "card": "lines",
+      "plaintextOutput": "A\nB",
+      "data": {
+        "count": 2,
+        "body": "A\nB"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2024","module":"esnext","moduleResolution":"bundler","paths":{"magic-box-sdk":["../../../packages/magic-box-sdk/index.ts"]},"strict":true,"skipLibCheck":true,"noEmit":true},"include":["main.ts","types.d.ts","../base32/main.ts","../base32/types.d.ts"]}

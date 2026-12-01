@@ -1,72 +1,65 @@
-# Personal Box SDK draft
+# Personal Box SDK v1 draft
 
-Personal Boxes run code selected by the user in their browser profile.
-This draft defines the first version of the data contract. The
-[SDK types](../packages/magic-box-sdk/index.ts) and
-[deduplication fixture](../packages/magic-box-sdk/examples/unique/manifest.json)
-can be reviewed before the editor, runtime and packaging tools are implemented.
+Personal Boxes run code selected by the user in their browser profile. The
+[SDK types](../packages/magic-box-sdk/index.ts) define the author contract
+shared with the implementation in #775.
 
-## Manifest and directives
+## Manifest and execution
 
-A package pairs a JSON manifest with one entry file. `apiVersion` selects the
-host contract and `version` identifies the author's revision. The host prefixes
-the manifest's stable ID with `personal:` internally. The primary directive and
-each alias use the existing directive grammar and must be unique across personal
-and built-in tools after case folding. Parameter names keep their original
-spelling in `params`. The host lowercases the name when composing directive keys
-such as `my-unique-ignorecase` and checks those keys for collisions too.
+A package pairs an `apiVersion: 1` manifest with an entry file. The manifest
+declares its operations, parameters, named templates, and cards. Each operation
+has a primary directive and can declare aliases. The host runs matching
+operations in manifest order, at most once per operation. Operation and
+parameter directives use the lowercase `my-` prefix and must be unique.
 
-The host resolves parameter values in order from the input directive to the
-saved value to the manifest default. The editor and directive parser validate
-against the same field definitions. Omit an optional parameter with no value.
-Reject missing required parameters, non-finite numbers, values outside a
-declared inclusive range, and choices outside the declared list.
+The host resolves parameter values from the explicit directive value, the saved
+form value, then the manifest default. A parameter without a default must be
+required. When an operation declares `valueParam`, its directive can supply that
+parameter value. A bare operation directive only selects the operation.
 
-## Execution and results
+JS and TS entry modules export an object with `run(request, box)`. The request
+includes the directive-stripped input, operation ID, validated parameters, and
+the host's time, locale, timezone, and preview context. Return zero or more
+results, synchronously or from a Promise that settles in the runtime.
 
-The host snapshots the time in milliseconds, locale and offset before each
-run. It passes only the directive-stripped input, validated parameters and
-that context. JS and TS export a `defineBox` definition whose synchronous
-`run` returns an array of zero or more results.
+## Cards and results
 
-Each result uses a declared template ID, a title, a plaintext copy value and
-JSON data. The host reads own properties at literal path segments. A text or
-key-value field accepts scalars. Code fields accept strings. Table rows are
-an array of objects and column bindings start at each row. The host validates
-the data and bindings before rendering. Clipboard, paste-back and expand
-actions belong to the host.
+Each card declares its title and presentation as text, code, or a named template.
+Templates declare named data fields and bind blocks to those fields. The host
+validates the selected card and its data before rendering.
 
-For the WASM prototype, use a UTF-8 JSON request and response with the same
-shapes as JS and TS. The proposed exports are `memory`, `alloc(length) → ptr`,
-`run(ptr, length) → i64`, and `dealloc(ptr, length)`. The `run` result packs the
-response pointer in the high 32 bits and the byte length in the low 32 bits.
-The host allocates the request and the guest allocates a distinct response.
-The host checks both ranges against current memory before access. It copies
-the response out before freeing both allocations and terminates the run on
-invalid output. The prototype will validate a bounded memory declaration and
-an empty import list before instantiation.
+Use `box.result(card, plaintextOutput, options)` for a successful card and
+`box.error(card, message, options)` for a diagnostic. Successful template cards
+include the declared `data` fields. Multiple results with the same card ID in
+one operation require distinct instance keys. Clipboard, paste-back, and
+expansion belong to the host.
 
-## Host integration
+The [Base32 example](../examples/personal-boxes/base32/main.ts) declares separate
+encode and decode operations. Given `1890` and the directives `::my-base32`,
+`::my-base32encode`, and `::my-base32decode`, the two encode aliases produce
+one success card and decode produces one error card.
 
-Import and draft edits validate data. Only a deliberate trial run or user
-dispatch of an enabled tool executes code. For JS and TS, prototype a dedicated
-worker with a QuickJS runtime that exposes the SDK data interface, an engine
-memory limit and interrupt handler. The worker lifetime enforces a deadline
-even if the runtime fails to return. Measure engine and compiler startup and
-choose package, input, output, result-count and memory limits before enabling
-execution in the app. See the [QuickJS embedding API](https://bellard.org/quickjs/quickjs.html#QuickJS-C-API).
+## WASM ABI and host boundary
 
-Keep scripts, parameter values and fixtures in IndexedDB scoped to the
-browser profile. Keep personal tool contents, inputs and outputs out of cloud
-settings, feedback and telemetry. Activate an updated package only after a
-successful trial run, and keep the previous active version on failure.
+WASM uses the same UTF-8 JSON request and result shapes. Each call creates a new
+instance with no imports. Exports are `memory`, `alloc(i32) -> i32`, and
+`run(ptr: i32, len: i32) -> i64`. The return value packs the output pointer in
+the high 32 bits and its byte length in the low 32 bits. The host checks ranges
+before accessing memory, reads the response, and drops the instance. Modules
+declare one wasm32 memory with a maximum of 256 pages and may declare one
+funcref table with a maximum of 4096 elements.
 
-## Check the draft fixture
+Importing and editing validates data. Only a deliberate trial run or explicit
+dispatch executes code. JS and TS use a dedicated QuickJS worker with memory
+and execution limits. WASM runs in a worker that the host can terminate.
+Keep personal scripts, parameters, inputs, and results in the browser profile.
+
+## Verify the draft
 
 ```sh
-node --test packages/magic-box-sdk/examples/unique/unique.test.mjs
+node --test packages/magic-box-sdk/contract.test.mjs
+bunx --no-install tsc -p examples/personal-boxes/ts/tsconfig.json
 ```
 
-The checked fixture runs the JavaScript and TypeScript examples with the same
-request and expected result. The WASM runtime and its matching example are the
-next additions to this contract.
+The fixture checks identical JavaScript and TypeScript deduplication results and
+the Base32 alias and partial-error case.
