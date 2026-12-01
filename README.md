@@ -64,9 +64,9 @@ the same panel can update or remove the pack.
 
 ## Tools 🧰
 
-Browse the [interactive tool list](https://mb.10oz.tw/list) or the
+Browse [Boxes](https://mb.10oz.tw/boxes) or the
 [complete tool reference](docs/tools.md) for every tool's description, example
-and options. Tools disabled by default can be enabled in Settings.
+and options. Use the switch next to a tool in Boxes to enable it.
 
 Country Flag (disabled by default) converts assigned ISO country codes and country
 flag emojis in either direction. Enter `US` or `🇺🇸`, followed by `::flag` or
@@ -416,7 +416,7 @@ microseconds and nanoseconds are truncated to milliseconds.
 <details>
 <summary> <b>DiceRollBox</b> (disabled by default) </summary>
 
-Enable **Dice Roll** in Settings, then enter `::roll` on its own line for one
+Enable **Dice Roll** in [Boxes](https://mb.10oz.tw/boxes?box=dice-roll), then enter `::roll` on its own line for one
 six-sided die, or `::roll=3` for three dice (up to 20).
 
 ![Dice Roll output](docs/DiceRoll.png)

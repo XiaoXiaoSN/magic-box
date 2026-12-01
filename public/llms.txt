@@ -2,7 +2,7 @@
 
 > Browser and terminal tools for converting, decoding, generating and inspecting text.
 
-- [Interactive tool list](https://mb.10oz.tw/list)
+- [Boxes](https://mb.10oz.tw/boxes)
 - [Usage and examples](https://github.com/XiaoXiaoSN/magic-box/blob/main/README.md)
 - [Complete tool reference](https://github.com/XiaoXiaoSN/magic-box/blob/main/docs/tools.md)
 - [Developer guide](https://github.com/XiaoXiaoSN/magic-box/blob/main/DEVELOPER.md)

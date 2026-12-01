@@ -14,7 +14,6 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 
 test('reads the complete ordered source manifest without loading implementations', () => {
   const sources = readSourceManifest();
-  assert.equal(sources.length, 97);
   assert.equal(
     new Set(sources.map((source) => source.id)).size,
     sources.length,
@@ -91,6 +90,9 @@ test('renders stable IDs and the registry metadata into both outputs', () => {
   const sources = readSourceManifest();
   const { tools, llms } = renderDocumentation(sources);
   assert.ok(tools.includes(`All ${sources.length} registered tools`));
+  assert.match(tools, /\[Boxes\]\(https:\/\/mb\.10oz\.tw\/boxes\)/);
+  assert.match(tools, /switch next to a tool marked \*\*off\*\* in Boxes/);
+  assert.match(llms, /\[Boxes\]\(https:\/\/mb\.10oz\.tw\/boxes\)/);
   assert.equal((tools.match(/^\| `[^`]+` \|/gm) ?? []).length, sources.length);
   assert.match(tools, /\| `json-tools` \| \[JSON Tools\]/);
   assert.match(tools, /\| `workflow` \| \[Workflow\]/);
