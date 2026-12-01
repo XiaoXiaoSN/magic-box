@@ -144,7 +144,9 @@ function delimiterOption(options: BoxOptions): TableShape | null {
 
 function checkRecords(text: string, options: BoxOptions): Box[] {
   const header = headerOption(options);
-  const shape = delimiterOption(options) ?? resolveTableShape(text);
+  const shape =
+    delimiterOption(options) ??
+    resolveTableShape(text, { keepEmptyRecords: true });
   const rows = readDelimitedRecords(text, shape, true);
   if (rows.length === 0) throw new CsvError('No CSV or TSV records to check.');
 
@@ -389,7 +391,11 @@ export const CsvBoxSource = {
     options: BoxOptions = null,
   ): Promise<Box[]> {
     const text = input.replace(/^[ \r\n]+|[ \r\n]+$/g, '');
-    if (text.trim() === '') return [];
+    if (
+      text.trim() === '' &&
+      !(text.includes('\t') && hasOptionKeys(options, CSV_CHECK_KEY))
+    )
+      return [];
     return hasExclusiveCsvOption(options)
       ? explicitBoxes(text, options)
       : autoBoxes(text, options);

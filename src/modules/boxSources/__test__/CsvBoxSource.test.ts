@@ -17,6 +17,19 @@ const output = async (raw: string, name: string) =>
 
 describe('CsvBoxSource', () => {
   describe('structure check', () => {
+    it.each([
+      '',
+      '\n::sep=tab',
+    ])('checks an all-empty TSV range %j', async (separator) => {
+      const result = await output(
+        `\t\t\n\t\t\n::csvcheck\n::noheader${separator}`,
+        'TSV structure check',
+      );
+      expect(result).toBe(
+        '2 data records, 3 expected columns.\nAll records have the expected width.',
+      );
+    });
+
     it('reports record widths before padding or expanding the table', async () => {
       const boxes = await run(
         'name,city\nAlice,Taipei\nBob\nCarol,Paris,FR\n::csvcheck',
