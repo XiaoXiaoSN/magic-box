@@ -38,7 +38,9 @@ const QRCodeReader = ({
 }: QRCodeReaderProps): React.JSX.Element => {
   const [showReader, setShowReader] = useState(false);
   const { t } = useLocale();
-  const [showCamera, setShowCamera] = useState(false);
+  const [cameraSession, setCameraSession] = useState<AbortController | null>(
+    null,
+  );
   const [imageStatus, setImageStatus] = useState<
     keyof typeof imageLabels | null
   >(null);
@@ -48,12 +50,18 @@ const QRCodeReader = ({
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => () => imageReadRef.current?.abort(), []);
+  useEffect(() => () => cameraSession?.abort(), [cameraSession]);
+
+  const stopCamera = () => {
+    cameraSession?.abort();
+    setCameraSession(null);
+  };
 
   const closeReader = () => {
     imageReadRef.current?.abort();
     imageReadRef.current = null;
+    stopCamera();
     setShowReader(false);
-    setShowCamera(false);
     setImageStatus(null);
   };
 
@@ -67,7 +75,7 @@ const QRCodeReader = ({
     event.currentTarget.value = '';
     if (!file) return;
 
-    setShowCamera(false);
+    stopCamera();
     setImageStatus('reading');
     imageReadRef.current?.abort();
     const controller = new AbortController();
@@ -193,17 +201,20 @@ const QRCodeReader = ({
             </Box>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
               <Button
-                disabled={showCamera || imageStatus === 'reading'}
+                disabled={cameraSession !== null || imageStatus === 'reading'}
                 onClick={() => {
                   setImageStatus(null);
-                  setShowCamera(true);
+                  setCameraSession(new AbortController());
                 }}
                 variant="outlined"
               >
                 {t('magicBox.qrUseCamera')}
               </Button>
               <Button
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                  stopCamera();
+                  fileInputRef.current?.click();
+                }}
                 variant="outlined"
               >
                 {t('magicBox.qrChooseImage')}
@@ -222,12 +233,12 @@ const QRCodeReader = ({
                 {t(imageLabels[imageStatus])}
               </Box>
             )}
-            {showCamera && (
+            {cameraSession && (
               <Box sx={{ mt: 1, borderRadius: 1, overflow: 'hidden' }}>
                 <React.Suspense fallback={null}>
                   <QRCodeReaderWrapper
                     onResult={(value) => {
-                      if (!imageReadRef.current) applyResult(value);
+                      if (!cameraSession.signal.aborted) applyResult(value);
                     }}
                   />
                 </React.Suspense>
