@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../../contexts/LocaleContext';
 import { PreferencesProvider } from '../../contexts/PreferencesContext';
 import { SettingsProvider } from '../../contexts/SettingsContext';
+import { persistLocale } from '../../i18n';
 import { boxSources } from '../../modules/boxSources';
 import BoxesPage from './index';
 
@@ -69,6 +70,34 @@ afterEach(() => {
 });
 
 describe('Boxes management', () => {
+  it.each([
+    ['en', '::XXD', 'Search boxes', 'Box library', 'Enable Hex Dump'],
+    ['tw', '::xxd', '搜尋 Box', 'Box 清單', '啟用 十六進位傾印'],
+    ['en', 'xxd', 'Search boxes', 'Box library', 'Enable Hex Dump'],
+  ] as const)('finds and enables Hex Dump in %s using %s', (locale, query, searchLabel, libraryLabel, enableLabel) => {
+    persistLocale(locale);
+    mount();
+    fireEvent.change(screen.getByRole('textbox', { name: searchLabel }), {
+      target: { value: query },
+    });
+    const results = within(screen.getByRole('region', { name: libraryLabel }));
+    fireEvent.click(results.getByLabelText(enableLabel));
+    expect(storedSettings().boxes['hex-dump'].enabled).toBe(true);
+  });
+
+  it('finds both boxes that declare a shared directive', () => {
+    mount();
+    fireEvent.change(screen.getByLabelText('Search boxes'), {
+      target: { value: '::tojson' },
+    });
+    expect(
+      library().getByRole('button', { name: 'CSV Table' }),
+    ).toBeInTheDocument();
+    expect(
+      library().getByRole('button', { name: 'Data Converter' }),
+    ).toBeInTheDocument();
+  });
+
   it('reorders and persists boxes through the keyboard sensor', async () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Reorder' }));
