@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   MAX_PACKAGE_BYTES,
   type Package,
+  type ParamValues,
   parsePackage,
 } from '../../../packages/magic-box-sdk/schema';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -10,7 +11,12 @@ import { downloadFile } from '../../functions/download';
 import { activateLocalAIPrivacy } from '../../functions/localAIPrivacy';
 import CardEditor from './CardEditor';
 import RunPanel from './RunPanel';
-import { change, type Installed, installed } from './storage';
+import {
+  change,
+  type InstallationChange,
+  type Installed,
+  installed,
+} from './storage';
 import './personal.css';
 
 function starter(file: File): Package['manifest'] {
@@ -48,7 +54,7 @@ export default function PersonalBoxes() {
     [manifest, setManifest] = useState(''),
     [source, setSource] = useState(''),
     [input, setInput] = useState(''),
-    [values, setValues] = useState<Installed['params']>({});
+    [values, setValues] = useState<ParamValues>({});
   const [passed, setPassed] = useState(false),
     [notice, setNotice] = useState(''),
     [revision, setRevision] = useState(0);
@@ -86,11 +92,11 @@ export default function PersonalBoxes() {
     setNotice('');
     setRevision((n) => n + 1);
   }
-  function open(p: Package, params: Installed['params'] = {}) {
+  function open(p: Package) {
     edited();
     setManifest(JSON.stringify(p.manifest, null, 2));
     setSource(p.source);
-    setValues(params);
+    setValues(p.params ?? {});
     setInput(p.manifest.defaultInput);
   }
   async function load(read: () => Promise<Package>) {
@@ -114,13 +120,34 @@ export default function PersonalBoxes() {
     } else code = await file.text();
     return parsePackage(JSON.stringify({ manifest: m, source: code }));
   }
-  async function mutate(id: string, next: Installed | null) {
+  async function mutate(id: string, update: InstallationChange) {
     try {
-      await change(id, next);
+      await change(id, update);
       setSaved(await installed());
       setNotice(tw ? '已儲存變更' : 'Changes saved');
     } catch (e) {
       setNotice(String(e));
+    }
+  }
+  function savePackage(p: Package, action: 'install' | 'export') {
+    try {
+      const params = Object.fromEntries(
+        Object.entries(values).filter(([key]) =>
+          Object.hasOwn(p.manifest.params, key),
+        ),
+      );
+      const json = JSON.stringify({ ...p, params }, null, 2);
+      const configured = parsePackage(json);
+      if (action === 'install') {
+        void mutate(p.manifest.id, { type: 'install', pkg: configured });
+      } else {
+        downloadFile(
+          new Blob([json], { type: 'application/json' }),
+          `${p.manifest.id}.box.json`,
+        );
+      }
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : 'Invalid package');
     }
   }
   return (
@@ -164,7 +191,7 @@ export default function PersonalBoxes() {
           <h2>{tw ? '此瀏覽器的工具' : 'Installed in this browser'}</h2>
           {saved.map((p) => (
             <div key={p.manifest.id}>
-              <button type="button" onClick={() => open(p, p.params)}>
+              <button type="button" onClick={() => open(p)}>
                 {p.manifest.name}
               </button>{' '}
               <label>
@@ -172,12 +199,18 @@ export default function PersonalBoxes() {
                   type="checkbox"
                   checked={p.enabled}
                   onChange={(e) =>
-                    mutate(p.manifest.id, { ...p, enabled: e.target.checked })
+                    mutate(p.manifest.id, {
+                      type: 'toggle',
+                      enabled: e.target.checked,
+                    })
                   }
                 />
                 {tw ? '啟用' : 'Enabled'}
               </label>{' '}
-              <button type="button" onClick={() => mutate(p.manifest.id, null)}>
+              <button
+                type="button"
+                onClick={() => mutate(p.manifest.id, { type: 'remove' })}
+              >
                 {tw ? '移除' : 'Remove'}
               </button>
             </div>
@@ -283,6 +316,7 @@ export default function PersonalBoxes() {
                 raw={input}
                 values={values}
                 preview
+                onStart={() => setPassed(false)}
                 onPaste={(v) => {
                   edited();
                   setInput(v);
@@ -292,13 +326,7 @@ export default function PersonalBoxes() {
               <button
                 type="button"
                 disabled={!passed}
-                onClick={() =>
-                  mutate(pkg.manifest.id, {
-                    ...pkg,
-                    enabled: true,
-                    params: values,
-                  })
-                }
+                onClick={() => savePackage(pkg, 'install')}
               >
                 {saved.some((p) => p.manifest.id === pkg.manifest.id)
                   ? tw
@@ -308,17 +336,7 @@ export default function PersonalBoxes() {
                     ? '安裝並啟用'
                     : 'Install and enable'}
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  downloadFile(
-                    new Blob([JSON.stringify(pkg, null, 2)], {
-                      type: 'application/json',
-                    }),
-                    `${pkg.manifest.id}.box.json`,
-                  )
-                }
-              >
+              <button type="button" onClick={() => savePackage(pkg, 'export')}>
                 {tw ? '匯出套件' : 'Export package'}
               </button>
             </>

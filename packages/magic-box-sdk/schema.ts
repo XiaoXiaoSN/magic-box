@@ -111,13 +111,26 @@ const manifest = z.strictObject({
   cards: z.record(id, card),
 });
 export type PersonalManifest = z.infer<typeof manifest>;
-export type Package = { manifest: PersonalManifest; source: string };
+const paramValues = z.record(
+  id,
+  z.union([z.string(), z.number(), z.boolean()]),
+);
+export type ParamValues = z.infer<typeof paramValues>;
+export type Package = {
+  manifest: PersonalManifest;
+  source: string;
+  params?: ParamValues;
+};
 export const MAX_PACKAGE_BYTES = 1_000_000;
 export function parsePackage(raw: string): Package {
   if (new TextEncoder().encode(raw).length > MAX_PACKAGE_BYTES)
     throw Error('Package exceeds 1 MB');
   const pkg = z
-    .strictObject({ manifest, source: z.string().min(1) })
+    .strictObject({
+      manifest,
+      source: z.string().min(1),
+      params: paramValues.optional(),
+    })
     .parse(JSON.parse(raw));
   const m = pkg.manifest;
   const keys = m.operations.flatMap((op) => [
@@ -129,6 +142,13 @@ export function parsePackage(raw: string): Package {
     if ((p.required === true) === (p.default !== undefined))
       throw Error(`Set a default or require ${key}`);
     if (p.default !== undefined) parseParam(key, p, p.default);
+  }
+  if (pkg.params) {
+    for (const [key, value] of Object.entries(pkg.params)) {
+      if (!Object.hasOwn(m.params, key))
+        throw Error(`Unknown parameter: ${key}`);
+      pkg.params[key] = parseParam(key, m.params[key], value);
+    }
   }
   if (
     new Set(keys).size !== keys.length ||

@@ -25,7 +25,7 @@ export default function HomeRun({
   return (
     <div className="personal-result">
       {matches.map((p) => (
-        <section key={p.manifest.id}>
+        <section key={`${p.manifest.id}:${p.revision ?? ''}`}>
           <h3>{p.manifest.name}</h3>
           <RunPanel
             key={input}

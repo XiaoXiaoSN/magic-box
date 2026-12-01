@@ -47,6 +47,17 @@ describe('personal box v1', () => {
     bad.manifest.operations.push(bad.manifest.operations[0]);
     expect(() => parsePackage(JSON.stringify(bad))).toThrow('Duplicate');
   });
+  it('restores saved parameter values while accepting packages without them', () => {
+    const backup = JSON.stringify({ ...pkg, params: { ignoreCase: false } });
+    expect(parsePackage(backup).params).toEqual({ ignoreCase: false });
+    expect(parsePackage(raw).params).toBeUndefined();
+    expect(() =>
+      parsePackage(JSON.stringify({ ...pkg, params: { missing: true } })),
+    ).toThrow('Unknown parameter: missing');
+    expect(() =>
+      parsePackage(JSON.stringify({ ...pkg, params: { ignoreCase: 'maybe' } })),
+    ).toThrow('Invalid parameter: ignoreCase');
+  });
   it('preserves independent error cards', () => {
     expect(
       parseResults(

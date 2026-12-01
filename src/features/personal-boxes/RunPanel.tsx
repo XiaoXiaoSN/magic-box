@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   type Package,
+  type ParamValues,
   parseParam,
   type Result,
 } from '../../../packages/magic-box-sdk/schema';
@@ -11,7 +12,6 @@ import copy from '../../functions/clipboard';
 import { parseInput } from '../../functions/parseOptions';
 import { runPersonal } from './client';
 
-type Values = Record<string, string | number | boolean>;
 function ResultBody({ pkg, result }: { pkg: Package; result: Result }) {
   if (result.status === 'error') return <p role="alert">{result.message}</p>;
   const card = pkg.manifest.cards[result.card];
@@ -81,13 +81,15 @@ export default function RunPanel({
   pkg,
   raw,
   values,
+  onStart,
   onPass,
   onPaste,
   preview,
 }: {
   pkg: Package;
   raw: string;
-  values: Values;
+  values: ParamValues;
+  onStart?: () => void;
   onPass?: () => void;
   onPaste: (text: string) => void;
   preview: boolean;
@@ -104,6 +106,7 @@ export default function RunPanel({
     controller.current?.abort();
     const ac = new AbortController();
     controller.current = ac;
+    onStart?.();
     setRows([]);
     setBusy(true);
     setNotice('');
@@ -142,7 +145,7 @@ export default function RunPanel({
       };
       for (const op of ops) {
         try {
-          const params: Values = Object.create(null);
+          const params: ParamValues = Object.create(null);
           for (const [key, p] of Object.entries(m.params)) {
             const inputKeys = [
               ...(p.directive ? [p.directive] : []),
@@ -151,7 +154,11 @@ export default function RunPanel({
                 : []),
             ];
             const provided = inputKeys
-              .filter((k) => Object.hasOwn(options ?? {}, k))
+              .filter(
+                (k) =>
+                  Object.hasOwn(options ?? {}, k) &&
+                  (k === p.directive || options?.[k] !== true),
+              )
               .map((k) => options?.[k]);
             if (new Set(provided).size > 1)
               throw Error(`Conflicting parameter ${key}`);

@@ -1,8 +1,16 @@
-import type { Package } from '../../../packages/magic-box-sdk/schema';
+import type {
+  Package,
+  ParamValues,
+} from '../../../packages/magic-box-sdk/schema';
 export type Installed = Package & {
   enabled: boolean;
-  params: Record<string, string | number | boolean>;
+  params: ParamValues;
+  revision?: string;
 };
+export type InstallationChange =
+  | { type: 'install'; pkg: Package }
+  | { type: 'toggle'; enabled: boolean }
+  | { type: 'remove' };
 async function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open('magic-box-personal-v1', 1);
@@ -24,7 +32,10 @@ export async function installed(): Promise<Installed[]> {
     db.close();
   }
 }
-export async function change(id: string, next: Installed | null) {
+export async function change(
+  id: string,
+  update: InstallationChange,
+): Promise<void> {
   const db = await database();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -33,11 +44,19 @@ export async function change(id: string, next: Installed | null) {
       tx.oncomplete = () => resolve();
       tx.onabort = () =>
         reject(tx.error ?? Error('Conflicting personal directive'));
-      if (!next) {
+      if (update.type === 'remove') {
         store.delete(id);
         return;
       }
-      const keys = (item: Installed) =>
+      if (update.type === 'toggle') {
+        const request = store.get(id);
+        request.onsuccess = () => {
+          const latest: Installed | undefined = request.result;
+          if (latest) store.put({ ...latest, enabled: update.enabled });
+        };
+        return;
+      }
+      const keys = (item: Package) =>
         item.manifest.operations
           .flatMap((op) => [op.directive, ...(op.aliases ?? [])])
           .concat(
@@ -52,8 +71,16 @@ export async function change(id: string, next: Installed | null) {
             .filter((p) => p.manifest.id !== id)
             .flatMap(keys),
         );
-        if (keys(next).some((k) => taken.has(k))) tx.abort();
-        else store.put(next);
+        const { pkg } = update;
+        if (keys(pkg).some((k) => taken.has(k))) tx.abort();
+        else {
+          store.put({
+            ...pkg,
+            enabled: true,
+            params: pkg.params ?? {},
+            revision: crypto.randomUUID(),
+          } satisfies Installed);
+        }
       };
     });
     window.dispatchEvent(new Event('personal-boxes-changed'));
