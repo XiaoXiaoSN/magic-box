@@ -390,6 +390,7 @@ pre,
 .input-card textarea {
   flex: 1;
   width: 100%;
+  clip-path: inset(0 round calc(var(--radius-lg) - 1px));
   border: none;
   outline: none;
   resize: none;
