@@ -1,0 +1,52 @@
+{
+  "apiVersion": 1,
+  "id": "my-unique-wasm",
+  "version": "1.0.0",
+  "name": "Unique lines · WASM",
+  "description": "Keep the first occurrence of each nonempty line.",
+  "runtime": "wasm",
+  "entry": "main.wasm",
+  "defaultInput": "A\na\nB\n::my-unique-wasm",
+  "tag": "≠",
+  "kind": "Transform",
+  "params": {
+    "ignoreCase": {
+      "type": "boolean",
+      "label": "Ignore ASCII case",
+      "default": true
+    }
+  },
+  "operations": [
+    {
+      "id": "unique",
+      "label": "Unique lines",
+      "directive": "my-unique-wasm"
+    }
+  ],
+  "templates": {
+    "summary": {
+      "fields": {
+        "count": "number",
+        "body": "text"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "field": "count",
+          "label": "Lines"
+        },
+        {
+          "type": "code",
+          "field": "body"
+        }
+      ]
+    }
+  },
+  "cards": {
+    "lines": {
+      "title": "Unique lines",
+      "view": "template",
+      "templateId": "summary"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "apiVersion": 1,
+  "id": "my-unique-js",
+  "version": "1.0.0",
+  "name": "Unique lines · JS",
+  "description": "Keep the first occurrence of each nonempty line.",
+  "runtime": "js",
+  "entry": "main.js",
+  "defaultInput": "A\na\nB\n::my-unique-js",
+  "tag": "≠",
+  "kind": "Transform",
+  "params": {
+    "ignoreCase": {
+      "type": "boolean",
+      "label": "Ignore ASCII case",
+      "default": true
+    }
+  },
+  "operations": [
+    {
+      "id": "unique",
+      "label": "Unique lines",
+      "directive": "my-unique-js"
+    }
+  ],
+  "templates": {
+    "summary": {
+      "fields": {
+        "count": "number",
+        "body": "text"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "field": "count",
+          "label": "Lines"
+        },
+        {
+          "type": "code",
+          "field": "body"
+        }
+      ]
+    }
+  },
+  "cards": {
+    "lines": {
+      "title": "Unique lines",
+      "view": "template",
+      "templateId": "summary"
+    }
+  }
+}

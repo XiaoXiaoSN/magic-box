@@ -20,7 +20,11 @@ import { handleRootCaughtError } from './components/ErrorBoundary';
 
 // a shared private-input link can mount a box on first paint, so close the
 // telemetry gate before any SDK is constructed rather than after React mounts.
-if (isPrivateInputMode(window.location.search)) activateLocalAIPrivacy();
+if (
+  window.location.pathname.replace(/\/$/, '') === '/boxes/personal' ||
+  isPrivateInputMode(window.location.search)
+)
+  activateLocalAIPrivacy();
 
 // seed runtime prefs and theme/density before first paint so plain modules
 // (box sources, telemetry gate) read user values and there is no theme flash.

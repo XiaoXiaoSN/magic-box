@@ -6,6 +6,7 @@ import DirectiveAutocomplete, {
 import ShareLinkButton from '@components/ShareLinkButton';
 import {
   activateLocalAIPrivacy,
+  hasPersonalDirective,
   isPrivateInput,
 } from '@functions/localAIPrivacy';
 import { buildShareLink } from '@functions/shareLink';
@@ -63,6 +64,9 @@ const formatRelativeTime = (
   return new Date(timestamp).toLocaleDateString(toIntlLocale(locale));
 };
 
+const HomeRun = retryableLazy(
+  () => import('../../features/personal-boxes/HomeRun'),
+);
 const MagicBoxPage = (): React.JSX.Element => {
   const location = useLocation();
   const { locale, t } = useLocale();
@@ -413,13 +417,19 @@ const MagicBoxPage = (): React.JSX.Element => {
             </span>
           </div>
           <div className="boxes" data-testid="magic-output">
-            <MagicBox
-              input={magicIn}
-              liveInput={userInput}
-              onInputCommit={recordInput}
-              onPasteInput={replaceInput}
-              resetTrigger={resetCounter}
-            />
+            {hasPersonalDirective(userInput) ? (
+              <Suspense fallback={null}>
+                <HomeRun input={userInput} onPaste={replaceInput} />
+              </Suspense>
+            ) : (
+              <MagicBox
+                input={magicIn}
+                liveInput={userInput}
+                onInputCommit={recordInput}
+                onPasteInput={replaceInput}
+                resetTrigger={resetCounter}
+              />
+            )}
           </div>
         </div>
       </div>

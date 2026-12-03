@@ -379,6 +379,9 @@ export default function BoxesPage(): React.JSX.Element {
                   : t('boxes.showing', { count: visible.length })}
               </strong>
               <div className="box-library-actions">
+                <Link to="/boxes/personal">
+                  {locale === 'tw' ? '我的 Box' : 'My Boxes'}
+                </Link>
                 {!arranging ? (
                   <Dropdown
                     label={t('boxes.category')}

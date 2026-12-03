@@ -424,3 +424,23 @@ describe('MagicBox Page', () => {
     });
   });
 });
+
+describe('personal box examples', () => {
+  for (const runtime of ['JS', 'TS', 'WASM']) {
+    it(`installs and explicitly runs the ${runtime} example`, () => {
+      cy.visit('/boxes/personal');
+      cy.contains('button', new RegExp(`^${runtime}$`)).click();
+      cy.contains('button', /^Run$/).click();
+      cy.get('article code').should('have.text', 'A\nB');
+      cy.contains('button', /Install and enable|Update installation/).click();
+      cy.contains('button', 'Update installation').should('exist');
+      cy.visit('/');
+      cy.get('textarea[name="magicInput"]')
+        .type(`A\na\nC\n::my-unique-${runtime.toLowerCase()}`, { delay: 0 })
+        .blur();
+      cy.get('.personal-result article').should('not.exist');
+      cy.contains('.personal-result button', /^Run$/).click();
+      cy.get('.personal-result article code').should('have.text', 'A\nC');
+    });
+  }
+});

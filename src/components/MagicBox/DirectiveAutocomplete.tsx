@@ -19,12 +19,42 @@ import {
 } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useOptionalSettings } from '../../contexts/SettingsContext';
+import { useInstalled } from '../../features/personal-boxes/useInstalled';
 import {
   getBoxSourceDisplay,
   type Locale,
   type Translations,
 } from '../../i18n';
 
+function usePersonalEntries(input: string): DirectiveCatalogEntry[] {
+  const enabled = input.toLowerCase().includes('::my');
+  const { items } = useInstalled(enabled);
+  return useMemo(
+    () =>
+      enabled
+        ? items
+            .filter((p) => p.enabled)
+            .flatMap(({ manifest: m }) => {
+              const owner = {
+                description: m.description,
+                id: m.id,
+                name: m.name,
+                enabled: true,
+              };
+              return [
+                ...m.operations.flatMap((o) => [
+                  o.directive,
+                  ...(o.aliases ?? []),
+                ]),
+                ...Object.values(m.params).flatMap((p) =>
+                  p.directive ? [p.directive] : [],
+                ),
+              ].map((key) => ({ key, hint: null, owners: [owner] }));
+            })
+        : [],
+    [enabled, items],
+  );
+}
 const MAX_VISIBLE_SUGGESTIONS = 8;
 
 const VALUE_HINTS: Readonly<Record<string, string>> = {
@@ -401,9 +431,11 @@ export const DirectiveChips = ({
       ),
     [locale, t],
   );
+  const personal = usePersonalEntries(input);
   const catalog = useMemo(
-    () => applyCatalogSettings(metadataCatalog, enabledSourceIds),
-    [enabledSourceIds, metadataCatalog],
+    () =>
+      applyCatalogSettings(metadataCatalog, enabledSourceIds).concat(personal),
+    [enabledSourceIds, metadataCatalog, personal],
   );
   const chips = useMemo(
     () => parseDirectiveChips(input, catalog),
@@ -524,9 +556,11 @@ const DirectiveAutocomplete = ({
       ),
     [locale, t],
   );
+  const personal = usePersonalEntries(value);
   const catalog = useMemo(
-    () => applyCatalogSettings(metadataCatalog, enabledSourceIds),
-    [enabledSourceIds, metadataCatalog],
+    () =>
+      applyCatalogSettings(metadataCatalog, enabledSourceIds).concat(personal),
+    [enabledSourceIds, metadataCatalog, personal],
   );
   const context = useMemo(
     () => getDirectiveContext(value, selection.start, selection.end),
