@@ -142,7 +142,7 @@ const en: Record<BoxSourceId, BoxSourceTranslation> = {
   csv: {
     name: 'CSV Table',
     description:
-      'Auto-detects CSV/TSV tables (spreadsheet copies too) and converts them to Markdown and JSON. ::csv, ::tsv, ::md, ::json pick outputs and also turn a JSON array into a table; ::col=email keeps columns; ::sep=;, ::header, ::noheader adjust parsing.',
+      'Auto-detects CSV/TSV tables (spreadsheet copies too) and converts them to Markdown and JSON. ::csv, ::tsv, ::md, ::json pick outputs and also turn a JSON array into a table; ::col=email keeps columns; ::sep=;, ::header, ::noheader adjust parsing. ::csvcheck reports records with the wrong number of fields.',
   },
   'date-calculate': {
     name: 'Date Calculate',
@@ -601,7 +601,7 @@ const tw: Record<BoxSourceId, BoxSourceTranslation> = {
   csv: {
     name: 'CSV 表格',
     description:
-      '自動偵測 CSV／TSV 表格（包含從試算表複製的內容），轉成 Markdown 表格與 JSON。::csv、::tsv、::md、::json 指定輸出，也能把 JSON 陣列轉成表格；::col=email 保留指定欄位；::sep=;、::header、::noheader 調整解析方式。',
+      '自動偵測 CSV／TSV 表格（包含從試算表複製的內容），轉成 Markdown 表格與 JSON。::csv、::tsv、::md、::json 指定輸出，也能把 JSON 陣列轉成表格；::col=email 保留指定欄位；::sep=;、::header、::noheader 調整解析方式。::csvcheck 列出欄位數不符的紀錄。',
   },
   'date-calculate': {
     name: '日期計算',
