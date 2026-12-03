@@ -10,6 +10,27 @@ Install Node.js 26 for documentation and benchmark tooling, Bun 1.3.14 (the
 with the `wasm32-unknown-unknown` target, and wasm-pack 0.15.0. Bun runs the
 development scripts.
 
+### Intel Mac with macOS Ventura
+
+Use macOS Ventura 13.5 or later for the Node.js 26 x64 binary. With `nvm`,
+`rustup`, and the Xcode Command Line Tools installed, run these commands in
+your shell.
+
+```sh
+nvm install 26
+nvm use 26
+npm install --global bun@1.3.14 wasm-pack@0.15.0
+rustup target add wasm32-unknown-unknown
+node -p 'process.version + " " + process.arch'
+bun --version
+wasm-pack --version
+```
+
+Node should report `v26` and architecture `x64`. Run `nvm use 26` in new
+shells if your default Node version differs.
+
+### Build and run
+
 From the repository root, build both local WASM packages before installing
 root dependencies:
 
@@ -53,7 +74,9 @@ in this repository currently covers macOS arm64.
 
 Vitest uses jsdom for the application tests. Cypress uses the custom commands
 in `cypress/support/`; CI also runs component tests with `component: true`.
-Run the relevant tests and `bun run build` when changing application code.
+Run `bun run test --run` and `bun run build` to verify a fresh setup. Run the
+relevant tests and `bun run build` when changing application code. If Cypress
+reports a missing binary, run `bunx cypress install` before running its tests.
 
 For math-box changes:
 
