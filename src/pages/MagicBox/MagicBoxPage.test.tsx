@@ -491,6 +491,27 @@ describe('<MagicBoxPage />', () => {
       ]);
     });
 
+    it('restores the exact copied input and distinguishes boundary whitespace', async () => {
+      renderPage();
+      const padded = ' abc\n';
+      for (const value of [padded, 'abc']) {
+        typeInput(value);
+        await act(async () => {
+          vi.advanceTimersByTime(600);
+        });
+        fireEvent.click(screen.getByTestId('copy-result'));
+      }
+      expect(readHistory().map((entry) => entry.input)).toEqual([
+        'abc',
+        padded,
+      ]);
+      fireEvent.click(screen.getByTestId('history-toggle'));
+      fireEvent.click(
+        screen.getByTitle(padded, { normalizer: (value) => value }),
+      );
+      expect(getInput()).toHaveValue(padded);
+    });
+
     it('withdraws entries from the same edit session when ::ai is typed', async () => {
       renderPage();
 

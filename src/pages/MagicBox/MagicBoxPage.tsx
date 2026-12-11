@@ -186,9 +186,9 @@ const MagicBoxPage = (): React.JSX.Element => {
         return;
       }
 
-      if (trimmed === lastRecordedRef.current) return;
-      lastRecordedRef.current = trimmed;
-      const id = addEntry(trimmed);
+      if (rawInput === lastRecordedRef.current) return;
+      lastRecordedRef.current = rawInput;
+      const id = addEntry(rawInput);
       if (id !== undefined) rememberDraftHistoryEntry(id);
     },
     [
