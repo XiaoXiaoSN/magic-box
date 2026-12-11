@@ -212,16 +212,17 @@ export const InputDraftProvider = ({
   );
 
   useEffect(() => {
-    const handlePageHide = (): void => {
+    const flushDraft = (): void => {
       cancelWrite();
       writeStoredDraft(draftRef.current);
     };
     const handleClear = (): void => clearDraft();
 
-    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pagehide', flushDraft);
     window.addEventListener(LOCAL_DATA_CLEARED_EVENT, handleClear);
     return () => {
-      window.removeEventListener('pagehide', handlePageHide);
+      if (writeTimerRef.current !== null) flushDraft();
+      window.removeEventListener('pagehide', flushDraft);
       window.removeEventListener(LOCAL_DATA_CLEARED_EVENT, handleClear);
     };
   }, [cancelWrite, clearDraft]);
