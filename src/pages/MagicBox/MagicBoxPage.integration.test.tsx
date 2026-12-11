@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -62,6 +63,7 @@ describe('<MagicBoxPage /> with the real MagicBox pipeline', () => {
   beforeEach(() => {
     window.history.replaceState({}, '', '/');
     localStorage.clear();
+    sessionStorage.clear();
     vi.useFakeTimers();
     generateBoxes.mockReset();
     generateBoxes.mockImplementation(async (input: string) => [
@@ -72,6 +74,57 @@ describe('<MagicBoxPage /> with the real MagicBox pipeline', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('hashes picked or dropped files in the output and discards superseded workers', async () => {
+    vi.useRealTimers();
+    const workers: TestWorker[] = [];
+    class TestWorker {
+      postMessage = vi.fn();
+      terminate = vi.fn();
+      onmessage?: (event: { data: unknown }) => void;
+      constructor() {
+        workers.push(this);
+      }
+    }
+    vi.stubGlobal('Worker', TestWorker);
+    try {
+      const { container } = renderPage();
+      const input = screen.getByTestId('magic-input');
+      const picker =
+        container.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!picker) throw new Error('Missing file picker');
+      const open = vi.spyOn(picker, 'click');
+      fireEvent.click(screen.getByRole('button', { name: 'Upload file' }));
+      expect(open).toHaveBeenCalled();
+      const file = new File(['abc'], 'sample.bin');
+      fireEvent.change(picker, { target: { files: [file] } });
+      expect(workers[0].postMessage).toHaveBeenCalledWith(file);
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel hashing' }));
+      expect(workers[0].terminate).toHaveBeenCalled();
+      fireEvent.drop(input, { dataTransfer: { files: [file, file] } });
+      expect(screen.getByRole('alert')).toHaveTextContent('one file at a time');
+      fireEvent.drop(input, { dataTransfer: { files: [file] } });
+      act(() =>
+        workers[0].onmessage?.({ data: { ok: true, digest: 'stale' } }),
+      );
+      expect(screen.queryByText('stale')).toBeNull();
+      const digest = 'ab'.repeat(32);
+      act(() => workers[1].onmessage?.({ data: { ok: true, digest } }));
+      const output = within(screen.getByTestId('magic-output'));
+      const card = output.getByRole('article', { name: /SHA-256.*sample.bin/ });
+      expect(card).toHaveTextContent(digest);
+      fireEvent.click(within(card).getByRole('button', { name: /Copy/ }));
+      await waitFor(() =>
+        expect(copyTextToClipboard).toHaveBeenCalledWith(digest),
+      );
+      expect(readHistory()).toEqual([]);
+      fireEvent.change(input, { target: { value: 'text again' } });
+      expect(output.queryByText(digest)).toBeNull();
+      expect(await output.findByText('text again')).toBeVisible();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('debounces live input, renders the real result, and commits Enter through the page', async () => {

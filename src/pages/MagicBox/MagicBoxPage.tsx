@@ -28,8 +28,8 @@ import {
   useSearchHistory,
 } from '../../hooks/useSearchHistory';
 import { type Locale, type Translations, toIntlLocale } from '../../i18n';
-import FileHasher from './FileHasher';
 import SavedInputs from './SavedInputs';
+import { useFileHash } from './useFileHash';
 
 const QRCodeReader = retryableLazy(() => import('@components/QRCodeReader'));
 
@@ -87,6 +87,8 @@ const MagicBoxPage = (): React.JSX.Element => {
   const [historyOpen, setHistoryOpen] = useState(false);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { state: fileHash, run: hashFiles, reset: resetFile } = useFileHash();
   const lastRecordedRef = useRef<string>('');
   const editedRef = useRef(false);
   const handledClearVersionRef = useRef(clearVersion);
@@ -117,10 +119,11 @@ const MagicBoxPage = (): React.JSX.Element => {
     lastRecordedRef.current = '';
     editedRef.current = false;
     pendingCaretRef.current = null;
+    resetFile();
     setUserInput('');
     setMagicIn('');
     setResetCounter((counter) => counter + 1);
-  }, [clearVersion]);
+  }, [clearVersion, resetFile]);
 
   const resetEditSession = useCallback((): void => {
     takeDraftHistoryEntries();
@@ -134,9 +137,16 @@ const MagicBoxPage = (): React.JSX.Element => {
     resetEditSession();
     editedRef.current = false;
     pendingCaretRef.current = sharedInput.length;
+    resetFile();
     setUserInput(sharedInput);
     setMagicIn(sharedInput);
-  }, [applySharedInput, location.key, resetEditSession, sharedInput]);
+  }, [
+    applySharedInput,
+    location.key,
+    resetEditSession,
+    resetFile,
+    sharedInput,
+  ]);
 
   const applyInput = useCallback(
     (value: string): void => {
@@ -149,9 +159,16 @@ const MagicBoxPage = (): React.JSX.Element => {
       }
 
       updateDraft(value);
+      resetFile();
       setUserInput(value);
     },
-    [removeEntries, resetEditSession, takeDraftHistoryEntries, updateDraft],
+    [
+      removeEntries,
+      resetEditSession,
+      resetFile,
+      takeDraftHistoryEntries,
+      updateDraft,
+    ],
   );
 
   const recordInput = useCallback(
@@ -225,9 +242,10 @@ const MagicBoxPage = (): React.JSX.Element => {
       editedRef.current = false;
       pendingCaretRef.current = value.length;
       updateDraft(value);
+      resetFile();
       setUserInput(value);
     },
-    [resetEditSession, updateDraft],
+    [resetEditSession, resetFile, updateDraft],
   );
 
   const handleScannedInput = replaceInput;
@@ -370,7 +388,19 @@ const MagicBoxPage = (): React.JSX.Element => {
             </div>
           ) : null}
 
-          <div className="input-card">
+          <section
+            aria-label={t('magicBox.input')}
+            className="input-card"
+            onDragOver={(event) => {
+              if (event.dataTransfer.types.includes('Files'))
+                event.preventDefault();
+            }}
+            onDrop={(event) => {
+              if (!event.dataTransfer.files.length) return;
+              event.preventDefault();
+              hashFiles(event.dataTransfer.files);
+            }}
+          >
             <DirectiveAutocomplete
               aria-label={t('magicBox.inputLabel')}
               className="magic-main-input"
@@ -387,6 +417,36 @@ const MagicBoxPage = (): React.JSX.Element => {
               textareaRef={inputRef}
               value={userInput}
             />
+            <input
+              hidden
+              type="file"
+              ref={fileInputRef}
+              onChange={(event) => {
+                hashFiles(event.currentTarget.files);
+                event.currentTarget.value = '';
+              }}
+            />
+            <button
+              type="button"
+              className="input-upload-btn"
+              aria-label={t('fileHash.choose')}
+              title={t('fileHash.choose')}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4" />
+              </svg>
+            </button>
             <Suspense fallback={<div />}>
               <QrButton
                 closeLabel={t('magicBox.closeQrReader')}
@@ -395,8 +455,7 @@ const MagicBoxPage = (): React.JSX.Element => {
                 setUserInput={handleScannedInput}
               />
             </Suspense>
-          </div>
-          <FileHasher />
+          </section>
         </div>
 
         <div className="home-col">
@@ -413,13 +472,31 @@ const MagicBoxPage = (): React.JSX.Element => {
             </span>
           </div>
           <div className="boxes" data-testid="magic-output">
-            <MagicBox
-              input={magicIn}
-              liveInput={userInput}
-              onInputCommit={recordInput}
-              onPasteInput={replaceInput}
-              resetTrigger={resetCounter}
-            />
+            {fileHash?.kind === 'running' ? (
+              <div className="cloud-actions">
+                <span role="status">
+                  {t('fileHash.running', { name: fileHash.name })}
+                </span>
+                <button
+                  type="button"
+                  className="btn-subtle"
+                  onClick={resetFile}
+                >
+                  {t('fileHash.cancel')}
+                </button>
+              </div>
+            ) : fileHash?.kind === 'error' ? (
+              <p role="alert">{t(fileHash.message)}</p>
+            ) : (
+              <MagicBox
+                fileBox={fileHash?.box}
+                input={fileHash ? '' : magicIn}
+                liveInput={fileHash ? '' : userInput}
+                onInputCommit={fileHash ? undefined : recordInput}
+                onPasteInput={replaceInput}
+                resetTrigger={resetCounter}
+              />
+            )}
           </div>
         </div>
       </div>

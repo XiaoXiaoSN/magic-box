@@ -208,7 +208,9 @@ describe('default source false-positive boundaries', () => {
     const nonEmpty = matches
       .filter(([, boxes]) => boxes.length > 0)
       .map(([sourceId]) => sourceId);
-    expect(nonEmpty.sort()).toEqual([...expectedNoiseMatches[input]].sort());
+    expect(nonEmpty.sort()).toEqual(
+      [...expectedNoiseMatches[input], 'hash'].sort(),
+    );
   });
 
   it('runs every registered source through bounded main or worker execution for a seeded 100 KiB input', async () => {

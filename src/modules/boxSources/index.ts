@@ -40,6 +40,14 @@ const DATA_CONVERTER_OPTION_KEYS = [
 ] as const;
 
 const dataConverterOptionMatcher = optionMatcher(DATA_CONVERTER_OPTION_KEYS);
+const hashOptionMatcher = optionMatcher([
+  'hash',
+  'md5',
+  'sha1',
+  'sha256',
+  'sha384',
+  'sha512',
+]);
 const certificateOptionMatcher = optionMatcher(['cert', 'certificate', 'ca']);
 const base85OptionMatcher = optionMatcher([
   'base85',
@@ -313,20 +321,17 @@ const definitions: readonly LazyBoxSourceDefinition[] = [
     id: 'hash',
     name: 'Hash',
     description:
-      'Compute SHA hashes via Web Crypto and MD5 as a legacy checksum.',
+      'Compute SHA-256 for plain text, or select another hash with a directive.',
     defaultInput: 'hello world\n::sha256',
     tag: '#',
     kind: 'Hash',
     optionKeys: ['hash', 'md5', 'sha1', 'sha256', 'sha384', 'sha512'],
     headless: true,
-    canHandle: optionMatcher([
-      'hash',
-      'md5',
-      'sha1',
-      'sha256',
-      'sha384',
-      'sha512',
-    ]),
+    canHandle: (input, options) =>
+      hashOptionMatcher(input, options) ||
+      (input.length > 0 &&
+        input.length <= 100_000 &&
+        (!options || Object.keys(options).length === 0)),
     load: () => import('./HashBoxSource').then((module) => module.default),
   },
   {

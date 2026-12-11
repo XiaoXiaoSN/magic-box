@@ -50,12 +50,10 @@ explicit option (such as `::sha256`).
 - Enter: copy the selected Box output to clipboard
 - Cmd/Ctrl + Enter: copy the selected Box output and paste it into the input field (recalculates results)
 
-Use **Hash a file** below the input, or drop one file in that area, to compute
-SHA-256 from its original bytes. Files up to 32 MiB are processed locally in a
-worker. You can cancel before completion or download the checksum as a
-`.sha256` text file containing the digest and a newline. Paste a published
-digest, or the text of a downloaded `.sha256` file, into **Expected SHA-256** to
-see whether it matches; case and surrounding whitespace are ignored.
+The SHA-256 Box hashes plain text as you type. To hash a file’s original bytes,
+use the upload icon beside the QR scanner or drop one file onto the input.
+Files up to 32 MiB are processed locally in a worker. Copy the digest from the
+output Box, or edit the input to return to text results.
 
 Download the optional pack under **Settings → Offline tools** to use JSON
 conversion, text hashing and math in a new tab without a connection. The app

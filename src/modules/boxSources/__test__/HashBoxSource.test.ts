@@ -3,16 +3,19 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HashBoxSource } from '../HashBoxSource';
 
 describe('HashBoxSource', () => {
-  describe('generateBoxes - no option', () => {
-    it('returns empty array when no hash option is provided', async () => {
-      const boxes = await HashBoxSource.generateBoxes('hello', null);
-      expect(boxes).toHaveLength(0);
-    });
-
-    it('returns empty array for empty options', async () => {
-      const boxes = await HashBoxSource.generateBoxes('hello', {});
-      expect(boxes).toHaveLength(0);
-    });
+  it('defaults to SHA-256 only for plain text and includes boundary whitespace', async () => {
+    const context = {
+      signal: new AbortController().signal,
+      preview: false,
+      rawInput: ' abc\n',
+    };
+    const boxes = await HashBoxSource.generateBoxes('abc', {}, context);
+    expect(boxes.map((box) => box.props.plaintextOutput)).toEqual([
+      '0e876e95f5e8a2d805f13659cf5edeb8dcf6addc50dee5f84ef6f0df42cf1b8e',
+    ]);
+    expect(await HashBoxSource.generateBoxes('abc', { json: true })).toEqual(
+      [],
+    );
   });
 
   describe('generateBoxes - SHA-256 known vector', () => {

@@ -3,6 +3,7 @@ import type { Box, BoxOptions } from '@modules/Box';
 export type CheckFunction = (input: string, options: BoxOptions) => Box[];
 
 export interface BoxSourceContext {
+  rawInput?: string;
   signal: AbortSignal;
   preview: boolean;
   now?: number;
