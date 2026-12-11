@@ -16,6 +16,55 @@ const output = async (raw: string, name: string) =>
     .plaintextOutput;
 
 describe('CsvBoxSource', () => {
+  describe('structure check', () => {
+    it.each([
+      '',
+      '\n::sep=tab',
+    ])('checks an all-empty TSV range %j', async (separator) => {
+      const result = await output(
+        `\t\t\n\t\t\n::csvcheck\n::noheader${separator}`,
+        'TSV structure check',
+      );
+      expect(result).toBe(
+        '2 data records, 3 expected columns.\nAll records have the expected width.',
+      );
+    });
+
+    it('reports record widths before padding or expanding the table', async () => {
+      const boxes = await run(
+        'name,city\nAlice,Taipei\nBob\nCarol,Paris,FR\n::csvcheck',
+      );
+      expect(boxes).toHaveLength(1);
+      expect(boxes[0].props.plaintextOutput).toBe(
+        '3 data records, 2 expected columns.\n' +
+          'Record 3: expected 2 columns, found 1.\n' +
+          'Record 4: expected 2 columns, found 3.',
+      );
+    });
+
+    it('counts quoted commas and line breaks as data and preserves trailing cells', async () => {
+      const result = await output(
+        'name,city\n"Alice, Jr.","New\nYork"\nBob,\n::csvcheck',
+        'CSV structure check',
+      );
+      expect(result).toBe(
+        '2 data records, 2 expected columns.\nAll records have the expected width.',
+      );
+    });
+
+    it('checks headerless TSV and counts all-empty records with explicit fields', async () => {
+      const result = await output(
+        'Alice\tTaipei\nBob\n\t\t\n::csvcheck\n::noheader\n::sep=tab',
+        'TSV structure check',
+      );
+      expect(result).toBe(
+        '3 data records, 2 expected columns.\n' +
+          'Record 2: expected 2 columns, found 1.\n' +
+          'Record 3: expected 2 columns, found 3.',
+      );
+    });
+  });
+
   describe('automatic detection', () => {
     it('turns a pasted CSV into Markdown and JSON without any option', async () => {
       const boxes = await run('name,age\nAlice,30\nBob,25');
