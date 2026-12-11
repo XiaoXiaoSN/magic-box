@@ -52,17 +52,17 @@ const QRCodeReader = ({
   useEffect(() => () => imageReadRef.current?.abort(), []);
   useEffect(() => () => cameraSession?.abort(), [cameraSession]);
 
-  const stopCamera = () => {
+  const cancelScan = () => {
     cameraSession?.abort();
     setCameraSession(null);
+    imageReadRef.current?.abort();
+    imageReadRef.current = null;
+    setImageStatus(null);
   };
 
   const closeReader = () => {
-    imageReadRef.current?.abort();
-    imageReadRef.current = null;
-    stopCamera();
+    cancelScan();
     setShowReader(false);
-    setImageStatus(null);
   };
 
   const applyResult = (value: string) => {
@@ -75,9 +75,8 @@ const QRCodeReader = ({
     event.currentTarget.value = '';
     if (!file) return;
 
-    stopCamera();
+    cancelScan();
     setImageStatus('reading');
-    imageReadRef.current?.abort();
     const controller = new AbortController();
     imageReadRef.current = controller;
     try {
@@ -212,7 +211,7 @@ const QRCodeReader = ({
               </Button>
               <Button
                 onClick={() => {
-                  stopCamera();
+                  cancelScan();
                   fileInputRef.current?.click();
                 }}
                 variant="outlined"

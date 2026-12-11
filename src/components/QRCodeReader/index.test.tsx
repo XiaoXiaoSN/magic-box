@@ -9,6 +9,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { LocaleProvider } from '../../contexts/LocaleContext';
 import QRCodeReader from './index';
+import { readQRCodeImage } from './readQRCodeImage';
+
+vi.mock('./readQRCodeImage', () => ({ readQRCodeImage: vi.fn() }));
 
 const camera = vi.hoisted(() => ({
   onResult: (_value: string): void => {},
@@ -122,5 +125,34 @@ describe('QRCodeReader', () => {
     expect(
       screen.getByRole('dialog', { name: 'QR scanner' }),
     ).toBeInTheDocument();
+  });
+
+  it('discards a pending image as soon as the picker reopens', async () => {
+    const setUserInput = vi.fn();
+    const firstRead = Promise.withResolvers<string>();
+    vi.mocked(readQRCodeImage)
+      .mockReturnValueOnce(firstRead.promise)
+      .mockResolvedValueOnce('second QR');
+    renderReader(setUserInput);
+    fireEvent.click(screen.getByRole('button', { name: 'Open QR scanner' }));
+    const chooseImage = screen.getByRole('button', { name: 'Choose image' });
+    const picker = screen.getByLabelText('Choose image', { selector: 'input' });
+    fireEvent.click(chooseImage);
+    fireEvent.change(picker, {
+      target: { files: [new File([], 'first.png')] },
+    });
+    await waitFor(() => expect(readQRCodeImage).toHaveBeenCalledOnce());
+
+    fireEvent.click(chooseImage);
+    await act(async () => firstRead.resolve('first QR'));
+    expect(setUserInput).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Use camera' })).toBeEnabled();
+
+    fireEvent.change(picker, {
+      target: { files: [new File([], 'second.png')] },
+    });
+    await waitFor(() =>
+      expect(setUserInput).toHaveBeenCalledExactlyOnceWith('second QR'),
+    );
   });
 });
