@@ -2,6 +2,8 @@ import { bytesToHex, digestHex } from '@functions/digest';
 import type { Box, BoxOptions } from '@modules/Box';
 import { BoxBuilder, hasOptionKeys } from '@modules/Box';
 
+import type { BoxSourceContext } from '@modules/BoxSource';
+
 const MAX_INPUT = 100_000;
 
 // algorithms supported via Web Crypto
@@ -134,7 +136,7 @@ function computeMd5(input: string): string {
 export const HashBoxSource = {
   name: 'Hash',
   description:
-    'Compute SHA hashes via Web Crypto and MD5 as a legacy checksum.',
+    'Compute SHA-256 for plain text, or select another hash with a directive.',
   defaultInput: 'hello world\n::sha256',
   tag: '#',
   kind: 'Hash',
@@ -142,6 +144,7 @@ export const HashBoxSource = {
   async generateBoxes(
     input: string,
     options: BoxOptions = null,
+    context?: BoxSourceContext,
   ): Promise<Box[]> {
     if (
       hasOptionKeys(options, ...MAC_OR_KDF_KEYS) ||
@@ -149,7 +152,11 @@ export const HashBoxSource = {
     ) {
       return [];
     }
-    if (!hasOptionKeys(options, ...ALL_TRIGGER_KEYS)) {
+    if (!options || Object.keys(options).length === 0) {
+      input = context?.rawInput ?? input;
+      if (!input.length) return [];
+      options = { sha256: true };
+    } else if (!hasOptionKeys(options, ...ALL_TRIGGER_KEYS)) {
       return [];
     }
 

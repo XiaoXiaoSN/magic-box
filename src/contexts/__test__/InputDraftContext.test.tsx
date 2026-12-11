@@ -97,12 +97,14 @@ describe('InputDraftProvider', () => {
     vi.useFakeTimers();
     const normalRender = renderProbe('normal');
     fireEvent.click(screen.getByRole('button', { name: 'update' }));
-    act(() => vi.advanceTimersByTime(150));
-    expect(sessionStorage.getItem(INPUT_DRAFT_STORAGE_KEY)).not.toBeNull();
-
     normalRender.unmount();
+    expect(
+      JSON.parse(sessionStorage.getItem(INPUT_DRAFT_STORAGE_KEY) ?? '{}').input,
+    ).toBe('normal');
+
     renderProbe('prompt\n::secret=token');
     fireEvent.click(screen.getByRole('button', { name: 'update' }));
+    act(() => vi.runAllTimers());
     expect(screen.getByTestId('draft')).toHaveTextContent('');
     expect(sessionStorage.getItem(INPUT_DRAFT_STORAGE_KEY)).toBeNull();
 

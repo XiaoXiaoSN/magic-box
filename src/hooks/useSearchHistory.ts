@@ -201,7 +201,7 @@ export function useSearchHistory(
       if (
         !trimmed ||
         isPrivateInput(trimmed) ||
-        utf8ByteLength(trimmed) > MAX_HISTORY_INPUT_BYTES
+        utf8ByteLength(input) > MAX_HISTORY_INPUT_BYTES
       ) {
         return;
       }
@@ -214,7 +214,7 @@ export function useSearchHistory(
           entry: {
             id,
             timestamp: Date.now(),
-            input: trimmed,
+            input,
           },
           maxItems,
         },

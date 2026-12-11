@@ -157,7 +157,7 @@ https://mb.10oz.tw/list
 
 ### Hash (hash)
 
-Compute SHA hashes via Web Crypto and MD5 as a legacy checksum.
+Compute SHA-256 for plain text, or select another hash with a directive.
 
 Category: Hash. Enabled by default on the web: true.
 Option keys: ::hash, ::md5, ::sha1, ::sha256, ::sha384, ::sha512.

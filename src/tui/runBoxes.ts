@@ -29,6 +29,7 @@ export async function runTerminalSources(
 ): Promise<TerminalRunResult> {
   const [input, options] = parseInput(rawInput);
   const context: BoxSourceContext = {
+    rawInput,
     signal,
     preview: false,
     now: Date.now(),

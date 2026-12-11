@@ -61,6 +61,7 @@ function hasExplicitSourceOption(
 }
 
 interface Props {
+  fileBox?: BoxType;
   input: string;
   liveInput?: string;
   sources?: BoxSource[];
@@ -144,6 +145,7 @@ const PendingState = (): React.JSX.Element => {
 
 const MagicBox = ({
   input: magicIn,
+  fileBox,
   liveInput,
   sources,
   onPasteInput,
@@ -206,6 +208,16 @@ const MagicBox = ({
   currentInputRef.current = displayInput;
 
   const boxEntries = useMemo<BoxEntry[]>(() => {
+    if (fileBox)
+      return [
+        {
+          id: Symbol(),
+          sourceId: 'hash',
+          key: 'file-sha256',
+          box: fileBox,
+          stale: false,
+        },
+      ];
     const entries: BoxEntry[] = [];
     for (const source of activeSources) {
       const slot = getSourceSlot(sourceResults, source);
@@ -225,7 +237,7 @@ const MagicBox = ({
       });
     }
     return entries;
-  }, [activeSources, currentRunKey, isStale, sourceResults]);
+  }, [activeSources, currentRunKey, fileBox, isStale, sourceResults]);
 
   const boxes = useMemo(() => boxEntries.map(({ box }) => box), [boxEntries]);
   const modalBox =
@@ -349,6 +361,7 @@ const MagicBox = ({
     const timezoneMode = prefs.timezoneMode;
     const now = Date.now();
     const context: BoxSourceContext = {
+      rawInput: magicIn,
       preview,
       signal: controller.signal,
       now,
