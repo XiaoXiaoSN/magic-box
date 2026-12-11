@@ -145,6 +145,10 @@ describe('MagicBox Page', () => {
         input: 'Hello World',
         output: [
           {
+            title: 'SHA-256',
+            text: 'a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e',
+          },
+          {
             title: 'Base64 Encode',
             text: 'SGVsbG8gV29ybGQ=',
           },
@@ -161,6 +165,10 @@ describe('MagicBox Page', () => {
           {
             title: 'Base64 decode',
             text: 'Hello World',
+          },
+          {
+            title: 'SHA-256',
+            text: 'd9de98033e40166f4ba06a3d3b7fc34f7420242bbb9430a8584b2f3aaf8f9642',
           },
           {
             title: 'Base64 Encode',
@@ -190,6 +198,10 @@ describe('MagicBox Page', () => {
               '4: 2024-01-01T08:04:00.000+08:00',
               '5: 2024-01-01T08:05:00.000+08:00',
             ].join('\n'),
+          },
+          {
+            title: 'SHA-256',
+            text: '0d51470939d246e23f96b1d9622f050b00412185e5d30d838c306ce2221eaaea',
           },
           {
             title: 'Base64 Encode',
@@ -237,6 +249,10 @@ describe('MagicBox Page', () => {
           'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
         output: [
           {
+            title: 'SHA-256',
+            text: '7f75367e7881255134e1375e723d1dea8ad5f6a4fdb79d938df1f1754a830606',
+          },
+          {
             title: 'JWT Decode',
             text: `{
     "header": {
@@ -270,6 +286,10 @@ describe('MagicBox Page', () => {
         input: '100+39',
         output: [
           {
+            title: 'SHA-256',
+            text: 'bc02c904d014f848d6947165d5d3fdde1fffcc2561f34c7184b9bddf5ae103f7',
+          },
+          {
             title: 'Math Expression',
             text: '139',
           },
@@ -296,6 +316,10 @@ describe('MagicBox Page', () => {
 }`,
           },
           {
+            title: 'SHA-256',
+            text: 'f469d1e5c664fa8bb37b77b54a2d0be15b46c17dad41b699bfa052c2114fdf82',
+          },
+          {
             title: 'Base64 Encode',
             text: 'eyJuYW1lIjogIkpvaG4iLCJhZ2UiOiAzMCwiY2l0eSI6ICJOZXcgWW9yayJ9',
           },
@@ -309,6 +333,10 @@ describe('MagicBox Page', () => {
         testTitle: 'Time Format',
         input: '2024-12-15T19:34:57.530+08:00',
         output: [
+          {
+            title: 'SHA-256',
+            text: '79cb66da4dac96e4d1175a20393e6fa1ec1af8373f48b6b84f368c2fc213785e',
+          },
           {
             title: 'timestamp (s)',
             text: '1734262497.53',
@@ -331,6 +359,10 @@ describe('MagicBox Page', () => {
         testTitle: 'URLEncode decode',
         input: 'https://www.google.com/search?q=hello%20world',
         output: [
+          {
+            title: 'SHA-256',
+            text: 'e2bbc02367cda37e7159d4b21fc0076e7625f174d67a93303f754930a8bdc536',
+          },
           {
             title: 'URLEncoding Decode',
             text: 'https://www.google.com/search?q=hello world',
