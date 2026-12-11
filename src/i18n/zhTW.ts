@@ -238,6 +238,11 @@ const zhTW: Translations = {
   'magicBox.openQrReader': '開啟 QR 掃描器',
   'magicBox.closeQrReader': '關閉 QR 掃描器',
   'magicBox.qrDialog': 'QR 掃描器',
+  'magicBox.qrUseCamera': '使用相機',
+  'magicBox.qrChooseImage': '選擇圖片',
+  'magicBox.qrImageReading': '正在讀取圖片…',
+  'magicBox.qrImageNoCode': '找不到 QR Code。請選擇另一張圖片。',
+  'magicBox.qrImageError': '無法讀取這張圖片。請選擇 PNG 或 JPEG。',
 
   'time.justNow': '剛剛',
   'time.minutesAgo': '{{n}} 分鐘前',

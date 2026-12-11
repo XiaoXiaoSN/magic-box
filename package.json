@@ -26,6 +26,7 @@
     "ink": "^7.1.0",
     "ink-text-input": "^6.0.0",
     "json5": "2.2.3",
+    "jsqr": "1.4.0",
     "jwt-decode": "^4.0.0",
     "lossless-json": "4.3.1",
     "markdown-it": "15.0.3",
