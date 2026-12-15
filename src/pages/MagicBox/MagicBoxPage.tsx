@@ -520,9 +520,7 @@ const QrButton = ({
 }: QrButtonProps) => (
   <div className="input-qr-btn" data-testid="qr-reader-launcher">
     <QRCodeReader
-      setUserInput={
-        setUserInput as React.Dispatch<React.SetStateAction<string>>
-      }
+      setUserInput={setUserInput}
       closeLabel={closeLabel}
       dialogLabel={dialogLabel}
       openLabel={openLabel}

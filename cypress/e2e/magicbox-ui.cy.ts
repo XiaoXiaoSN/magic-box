@@ -1,5 +1,9 @@
 /// <reference types="cypress" />
 
+import { QRCodeSVG } from 'qrcode.react';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
 describe('QR Code Scanner', () => {
   beforeEach(() => {
     cy.visit('/', {
@@ -16,22 +20,93 @@ describe('QR Code Scanner', () => {
     );
   });
 
-  it('should open camera modal when clicking QR code icon', () => {
+  it('opens the scanner when clicking the QR code icon', () => {
     cy.openQRReader();
     cy.verifyQRReaderOpen();
   });
 
-  it('should close camera modal when clicking close button', () => {
+  it('closes the scanner when clicking the close button', () => {
     cy.openQRReader();
     cy.closeQRReader();
     cy.verifyQRReaderClosed();
   });
 
-  it('should close camera modal when clicking outside', () => {
+  it('closes the scanner when clicking outside', () => {
     cy.openQRReader();
     cy.get('[data-testid="qr-reader-modal"]').click('topLeft');
     cy.verifyQRReaderClosed();
   });
+
+  for (const format of ['png', 'jpeg'] as const) {
+    it(`reads a ${format.toUpperCase()} QR code without requesting camera access`, () => {
+      const payload = '臺北你好';
+      const input = 'textarea[name="magicInput"]';
+      const picker = 'input[accept="image/png,image/jpeg"]';
+      const mimeType = `image/${format}`;
+      const svg = renderToStaticMarkup(
+        createElement(QRCodeSVG, {
+          value: payload,
+          size: 160,
+          marginSize: 4,
+          xmlns: 'http://www.w3.org/2000/svg',
+        }),
+      );
+      cy.window().then((win) => {
+        cy.stub(win.navigator.mediaDevices, 'getUserMedia')
+          .as('requestCamera')
+          .rejects(new Error('Camera blocked'));
+      });
+      cy.get(input).clear().type('keep this draft');
+      cy.openQRReader();
+      cy.get(picker).then(([element]) => {
+        cy.stub(element, 'click').as('openImagePicker');
+      });
+      cy.findByRole('button', { name: 'Choose image' }).click();
+      cy.get('@openImagePicker').should('have.been.calledOnce');
+      cy.get(picker).trigger('cancel', { force: true });
+      cy.get(input).should('have.value', 'keep this draft');
+      cy.document()
+        .then(async (doc) => {
+          const canvas = doc.createElement('canvas');
+          canvas.width = canvas.height = 160;
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('Missing test canvas context');
+          context.fillStyle = 'white';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          const blank = canvas.toDataURL(mimeType).split(',')[1];
+          const image = doc.createElement('img');
+          image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+          await image.decode();
+          context.drawImage(image, 0, 0);
+          return { blank, qr: canvas.toDataURL(mimeType).split(',')[1] };
+        })
+        .then(({ blank, qr }) => {
+          cy.get(picker).selectFile(
+            {
+              contents: Cypress.Buffer.from(blank, 'base64'),
+              fileName: `blank.${format}`,
+              mimeType,
+            },
+            { force: true },
+          );
+          cy.findByRole('dialog', { name: 'QR scanner' })
+            .findByRole('status')
+            .should('contain.text', 'No QR code found');
+          cy.get(input).should('have.value', 'keep this draft');
+          cy.get(picker).selectFile(
+            {
+              contents: Cypress.Buffer.from(qr, 'base64'),
+              fileName: `qr.${format}`,
+              mimeType,
+            },
+            { force: true },
+          );
+        });
+      cy.verifyQRReaderClosed();
+      cy.get(input).should('have.value', payload);
+      cy.get('@requestCamera').should('not.have.been.called');
+    });
+  }
 });
 
 describe('Shared input', () => {
