@@ -104,10 +104,10 @@ Example (each ::option starts a new line):
 
 ### CSV Table (csv)
 
-Auto-detects CSV/TSV tables (spreadsheet copies too) and converts them to Markdown and JSON. ::csv, ::tsv, ::md, ::json pick outputs and also turn a JSON array into a table; ::col=email keeps columns; ::sep=;, ::header, ::noheader adjust parsing.
+Auto-detects CSV/TSV tables (spreadsheet copies too) and converts them to Markdown and JSON. ::csv, ::tsv, ::md, ::json pick outputs and also turn a JSON array into a table; ::col=email keeps columns; ::sep=;, ::header, ::noheader adjust parsing. ::csvcheck reports records with the wrong number of fields.
 
 Category: Convert. Enabled by default on the web: true.
-Option keys: ::csv, ::tocsv, ::tsv, ::totsv, ::md, ::markdown, ::col, ::column, ::sep, ::delimiter, ::header, ::noheader, ::json, ::tojson.
+Option keys: ::csv, ::tocsv, ::tsv, ::totsv, ::md, ::markdown, ::col, ::column, ::sep, ::delimiter, ::header, ::noheader, ::csvcheck, ::json, ::tojson.
 
 Example (each ::option starts a new line):
 ~~~~text

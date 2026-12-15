@@ -77,14 +77,19 @@ function splitsDigitGroup(row: readonly string[]): boolean {
   return false;
 }
 
-function sniff(text: string, delimiter: string): DelimitedParse {
+function sniff(
+  text: string,
+  delimiter: string,
+  keepEmptyRecords = false,
+): DelimitedParse {
   if (text.length <= SNIFF_CHARS) {
-    return parseDelimited(text, delimiter, SNIFF_RECORDS);
+    return parseDelimited(text, delimiter, SNIFF_RECORDS, { keepEmptyRecords });
   }
   const parsed = parseDelimited(
     text.slice(0, SNIFF_CHARS),
     delimiter,
     SNIFF_RECORDS,
+    { keepEmptyRecords },
   );
   if (parsed.truncated) return parsed;
   // the window may cut the final record, or open a quote whose closing it
@@ -196,7 +201,10 @@ export function detectTableShape(text: string): TableShape | null {
  * most common row width (2+) covers the most rows. A text with no usable
  * delimiter is a single-column table, read with a comma.
  */
-export function resolveTableShape(text: string): TableShape {
+export function resolveTableShape(
+  text: string,
+  { keepEmptyRecords = false } = {},
+): TableShape {
   const strict = detectTableShape(text);
   if (strict !== null) return strict;
 
@@ -207,7 +215,7 @@ export function resolveTableShape(text: string): TableShape {
   let bestScore = 0;
   let bestWidth = 0;
   for (const delimiter of CANDIDATES) {
-    const { rows } = sniff(text, delimiter);
+    const { rows } = sniff(text, delimiter, keepEmptyRecords);
     if (rows.length === 0) continue;
     const counts = new Map<number, number>();
     for (const row of rows) {

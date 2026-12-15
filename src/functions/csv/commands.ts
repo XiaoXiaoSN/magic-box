@@ -25,6 +25,7 @@ export const CSV_COLUMN_KEYS = ['col', 'column'] as const;
 export const CSV_DELIMITER_KEYS = ['sep', 'delimiter'] as const;
 export const CSV_HEADER_KEY = 'header';
 export const CSV_NO_HEADER_KEY = 'noheader';
+export const CSV_CHECK_KEY = 'csvcheck';
 
 // `json`/`tojson` are shared with Data Converter, so they cannot by themselves
 // mean "read this as a table". every other key here belongs to CSV alone.
@@ -39,6 +40,7 @@ export const CSV_EXCLUSIVE_OPTION_KEYS: readonly string[] = [
   ...CSV_DELIMITER_KEYS,
   CSV_HEADER_KEY,
   CSV_NO_HEADER_KEY,
+  CSV_CHECK_KEY,
 ];
 
 export const CSV_OPTION_KEYS: readonly string[] = [
@@ -64,6 +66,7 @@ export function requestedCsvTargets(options: BoxOptions): CsvTarget[] {
 /** Shared ownership keeps Data Converter from also returning unselected JSON. */
 export function csvOwnsJsonOutput(input: string, options: BoxOptions): boolean {
   if (!hasAny(options, CSV_SHARED_OPTION_KEYS)) return false;
+  if (hasAny(options, [CSV_CHECK_KEY])) return false;
   if (hasExclusiveCsvOption(options)) {
     if (hasAny(options, CSV_DELIMITER_KEYS)) return true;
     const text = input.trim();

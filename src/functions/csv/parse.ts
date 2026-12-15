@@ -26,11 +26,13 @@ export function parseDelimited(
   text: string,
   delimiter: string,
   maxRecords = Number.POSITIVE_INFINITY,
+  { keepEmptyRecords = false } = {},
 ): DelimitedParse {
   const d = delimiter.charCodeAt(0);
   const n = text.length;
   const rows: string[][] = [];
   let row: string[] = [];
+  let quotedField = false;
   let unterminatedQuoteAt: number | null = null;
   let truncated = false;
   let i = 0;
@@ -50,8 +52,10 @@ export function parseDelimited(
     return end === value.length ? value : value.slice(0, end);
   };
   const endRecord = (): void => {
-    if (row.some((cell) => cell !== '')) rows.push(row);
+    const hasFields = keepEmptyRecords && (row.length > 1 || quotedField);
+    if (hasFields || row.some((cell) => cell !== '')) rows.push(row);
     row = [];
+    quotedField = false;
   };
 
   for (;;) {
@@ -59,6 +63,7 @@ export function parseDelimited(
 
     let value: string;
     if (i < n && text.charCodeAt(i) === QUOTE) {
+      quotedField = true;
       const open = i;
       i += 1;
       let chunkStart = i;
